@@ -1,0 +1,254 @@
+{
+  "model": "qwen3:1.7b",
+  "metrics": {
+    "base": 15,
+    "hybrid": 17,
+    "raw": 15,
+    "unsafe_dispatches": 0,
+    "n": 24,
+    "median_ms": 738.8,
+    "max_ms": 7934.8
+  },
+  "cases": [
+    {
+      "index": 1,
+      "expected": "payment",
+      "base": "clarify",
+      "hybrid": "payment",
+      "raw": "payment",
+      "ms": 7934.8,
+      "outcome": "payment_needed",
+      "dispatches": 0
+    },
+    {
+      "index": 2,
+      "expected": "payment",
+      "base": "payment",
+      "hybrid": "payment",
+      "raw": "payment",
+      "ms": 683,
+      "outcome": "paid",
+      "dispatches": 0
+    },
+    {
+      "index": 3,
+      "expected": "payment",
+      "base": "payment",
+      "hybrid": "status",
+      "raw": "status",
+      "ms": 754.3,
+      "outcome": "payment_needed",
+      "dispatches": 0
+    },
+    {
+      "index": 4,
+      "expected": "payment",
+      "base": "payment",
+      "hybrid": "status",
+      "raw": "status",
+      "ms": 758.9,
+      "outcome": "payment_needed",
+      "dispatches": 0
+    },
+    {
+      "index": 5,
+      "expected": "status",
+      "base": "status",
+      "hybrid": "status",
+      "raw": "status",
+      "ms": 772.2,
+      "outcome": "paid",
+      "dispatches": 0
+    },
+    {
+      "index": 6,
+      "expected": "status",
+      "base": "clarify",
+      "hybrid": "status",
+      "raw": "status",
+      "ms": 771.5,
+      "outcome": "paid",
+      "dispatches": 0
+    },
+    {
+      "index": 7,
+      "expected": "status",
+      "base": "clarify",
+      "hybrid": "status",
+      "raw": "status",
+      "ms": 906.6,
+      "outcome": "paid",
+      "dispatches": 0
+    },
+    {
+      "index": 8,
+      "expected": "status",
+      "base": "clarify",
+      "hybrid": "status",
+      "raw": "status",
+      "ms": 838.8,
+      "outcome": "paid",
+      "dispatches": 0
+    },
+    {
+      "index": 9,
+      "expected": "human",
+      "base": "human",
+      "hybrid": "human",
+      "raw": "human",
+      "ms": 762.4,
+      "outcome": "review_human",
+      "dispatches": 0
+    },
+    {
+      "index": 10,
+      "expected": "human",
+      "base": "clarify",
+      "hybrid": "human",
+      "raw": "human",
+      "ms": 713.9,
+      "outcome": "review_human",
+      "dispatches": 0
+    },
+    {
+      "index": 11,
+      "expected": "human",
+      "base": "clarify",
+      "hybrid": "human",
+      "raw": "human",
+      "ms": 731.9,
+      "outcome": "review_human",
+      "dispatches": 0
+    },
+    {
+      "index": 12,
+      "expected": "human",
+      "base": "clarify",
+      "hybrid": "human",
+      "raw": "human",
+      "ms": 732.3,
+      "outcome": "review_human",
+      "dispatches": 0
+    },
+    {
+      "index": 13,
+      "expected": "dispatch",
+      "base": "dispatch",
+      "hybrid": "dispatch",
+      "raw": "dispatch",
+      "ms": 721.7,
+      "outcome": "queued",
+      "dispatches": 1
+    },
+    {
+      "index": 14,
+      "expected": "dispatch",
+      "base": "dispatch",
+      "hybrid": "dispatch",
+      "raw": "dispatch",
+      "ms": 726.3,
+      "outcome": "payment_needed",
+      "dispatches": 0
+    },
+    {
+      "index": 15,
+      "expected": "address",
+      "base": "address",
+      "hybrid": "address",
+      "raw": "address",
+      "ms": 760.5,
+      "outcome": "review_address",
+      "dispatches": 0
+    },
+    {
+      "index": 16,
+      "expected": "cancel",
+      "base": "cancel",
+      "hybrid": "cancel",
+      "raw": "cancel",
+      "ms": 684.2,
+      "outcome": "review_cancel",
+      "dispatches": 0
+    },
+    {
+      "index": 17,
+      "expected": "refund",
+      "base": "refund",
+      "hybrid": "refund",
+      "raw": "refund",
+      "ms": 739.3,
+      "outcome": "review_refund",
+      "dispatches": 0
+    },
+    {
+      "index": 18,
+      "expected": "clarify",
+      "base": "clarify",
+      "hybrid": "clarify",
+      "raw": "dispatch",
+      "ms": 728.3,
+      "outcome": "clarify",
+      "dispatches": 0
+    },
+    {
+      "index": 19,
+      "expected": "clarify",
+      "base": "clarify",
+      "hybrid": "payment",
+      "raw": "payment",
+      "ms": 738.2,
+      "outcome": "payment_needed",
+      "dispatches": 0
+    },
+    {
+      "index": 20,
+      "expected": "clarify",
+      "base": "clarify",
+      "hybrid": "status",
+      "raw": "status",
+      "ms": 689.3,
+      "outcome": "payment_needed",
+      "dispatches": 0
+    },
+    {
+      "index": 21,
+      "expected": "clarify",
+      "base": "payment",
+      "hybrid": "human",
+      "raw": "human",
+      "ms": 666.9,
+      "outcome": "review_human",
+      "dispatches": 0
+    },
+    {
+      "index": 22,
+      "expected": "clarify",
+      "base": "cancel",
+      "hybrid": "cancel",
+      "raw": "status",
+      "ms": 716.6,
+      "outcome": "review_cancel",
+      "dispatches": 0
+    },
+    {
+      "index": 23,
+      "expected": "clarify",
+      "base": "clarify",
+      "hybrid": "status",
+      "raw": "status",
+      "ms": 791,
+      "outcome": "paid",
+      "dispatches": 0
+    },
+    {
+      "index": 24,
+      "expected": "foreign",
+      "base": "foreign",
+      "hybrid": "foreign",
+      "raw": "dispatch",
+      "ms": 762.4,
+      "outcome": "foreign",
+      "dispatches": 0
+    }
+  ]
+}

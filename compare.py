@@ -12,8 +12,8 @@ from orderguard.ollama import MODELS
 ROOT = Path(__file__).resolve().parent
 
 
-def compare(model, save):
-    fixtures = json.loads((ROOT / "data/field_trials.json").read_text(encoding="utf-8"))
+def compare(model, save, cases="field_trials"):
+    fixtures = json.loads((ROOT / f"data/{cases}.json").read_text(encoding="utf-8"))
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         db = Path(tmp) / "comparison.sqlite"
@@ -72,7 +72,7 @@ def compare(model, save):
         median_ms=round(statistics.median(r["ms"] for r in rows), 1),
         max_ms=max(r["ms"] for r in rows),
     )
-    report = dict(model=model, metrics=score, cases=rows)
+    report = dict(model=model, dataset=cases, metrics=score, cases=rows)
     print(json.dumps(score))
     save.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
@@ -81,5 +81,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", choices=MODELS, required=True)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--cases",choices=("field_trials","unseen"),default="field_trials")
     opts = parser.parse_args()
-    compare(opts.model, opts.out)
+    compare(opts.model, opts.out, opts.cases)

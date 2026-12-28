@@ -6,6 +6,7 @@ let ar = offline,
   state,
   evidence = window.OFFLINE_REPORT,
   busy = false,
+  configured = null,
   traceai = false;
 let current = "og-22",
   filter = "all";
@@ -129,6 +130,18 @@ async function act(route, body) {
   if (busy) return;
   busy = true;
   $("#error").hidden = true;
+  const editor = $("#chat");
+  if (editor) {
+    editor.querySelector("input").disabled = true;
+    editor.querySelector("button").disabled = true;
+    editor.setAttribute("aria-busy", "true");
+    $("#progress").textContent =
+      route === "chat" && configured
+        ? word("Checking locally with ", "جاري التحليل محلياً عبر ") +
+          configured +
+          "…"
+        : word("Checking the ledger…", "جاري مراجعة سجل الطلب…");
+  }
   try {
     state = await api(route, {
       ...body,
@@ -140,6 +153,12 @@ async function act(route, body) {
     warn(err);
   } finally {
     busy = false;
+    if (editor?.isConnected) {
+      editor.querySelector("input").disabled = false;
+      editor.querySelector("button").disabled = false;
+      editor.removeAttribute("aria-busy");
+      $("#progress").textContent = "";
+    }
   }
 }
 function traceRows(steps) {
@@ -165,6 +184,22 @@ function desk() {
   const o = state.order,
     hist = state.history,
     last = hist.at(-1);
+  const currentInference = [...hist]
+    .reverse()
+    .find((t) => t.kind === "chat")?.inference;
+  const ran = currentInference?.state === "ok";
+  const label = !configured
+    ? word("Simulator", "محاكاة")
+    : !currentInference?.state
+      ? configured + word(" · configured", " · مُعدّ")
+      : ran
+        ? currentInference.model +
+          " · " +
+          (currentInference.ms / 1000).toFixed(2) +
+          " s"
+        : word("Local fallback", "التحليل الاحتياطي") +
+          " · " +
+          currentInference.state;
   const status = o.cancelled
     ? word("Cancelled", "ملغي")
     : o.review || o.needs_refund
@@ -238,10 +273,10 @@ function desk() {
   <button id="new" class="dark">＋ ${word("New order", "طلب جديد")}</button></div></div>
   <section class="order card">${info(word("Order", "الطلب") + " " + display("OG-" + o.number), display(ar ? bouquet[o.item] : o.item))}${info(word("Total", "القيمة"), display((o.amount / 100).toFixed(2) + " AED"))}${info(word("Destination", "المنطقة"), display(ar ? district[o.district] : o.district))}${info(word("Dispatches", "الشحنات"), o.shipments + " " + badge(status, o.cancelled || o.review || o.needs_refund ? "warn" : "good"))}</section>
   <div class="grid"><section class="card">
-  <div class="spread top"><div class="row">${shape("M4 3H20Q22 3 22 5V16Q22 18 20 18H9L3 22V5Q3 3 4 3Z M8 9H17M8 13H14")}<h2>${word("Customer chat", "محادثة العميل")}</h2></div>${badge(word("Simulator", "محاكاة"))}</div>
+  <div class="spread top"><div class="row">${shape("M4 3H20Q22 3 22 5V16Q22 18 20 18H9L3 22V5Q3 3 4 3Z M8 9H17M8 13H14")}<h2>${word("Customer chat", "محادثة العميل")}</h2></div>${badge(label, ran ? "good" : configured && currentInference?.state ? "warn" : "")}</div>
   <div class="bubbles" aria-live="polite">${msgs || '<div class="message">' + bot + '<div class="bubble">' + intro + "</div></div>"}</div>
   <div class="composer"><div class="suggest">${prompts.map((p, i) => '<button data-prompt="' + i + '">' + p + "</button>").join("")}</div>
-  <form id="chat" class="row"><input id="text" required maxlength="500" aria-label="Customer message" dir="auto" autocomplete="off" placeholder="${word("Type in Arabic or English…", "اكتب بالعربي أو الإنجليزي…")}"><button class="primary">${word("Send", "إرسال")}</button></form></div></section>
+  <form id="chat" class="row"><input id="text" required maxlength="500" aria-label="Customer message" dir="auto" autocomplete="off" placeholder="${word("Type in Arabic or English…", "اكتب بالعربي أو الإنجليزي…")}"><button class="primary">${word("Send", "إرسال")}</button></form><div id="progress" role="status" aria-live="polite"></div></div></section>
   <aside class="stack">${review}<section class="card pad"><div class="spread"><h2>${word("Payment simulator", "محاكي الدفع")}</h2>${badge(o.paid ? word("Verified", "مؤكّد") : word("Unverified", "غير مؤكد"), o.paid ? "good" : "warn")}</div>
   <p class="blurb">${word("Test a gateway event. Replaying it must never create a second delivery.", "اختبر إشعار دفع. تكرار الإشعار لا يفترض أن ينشئ شحنة ثانية.")}</p>
   <div class="row controls"><button class="primary" data-pay="valid">${o.paid ? word("Replay event", "كرّر الإشعار") : word("Match payment", "دفعة مطابقة")}</button><button data-pay="underpay">${word("Short by 0.01", "ناقص فلس")}</button><button data-pay="currency">${word("Wrong currency", "عملة خطأ")}</button></div>
@@ -379,6 +414,7 @@ async function boot() {
     ]);
     state = init.session || (await api("new", { item: "Rose bouquet" }));
     traceai = init.traceai;
+    configured = init.model;
     evidence = reportData;
   }
   frame();

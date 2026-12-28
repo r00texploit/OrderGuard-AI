@@ -12,6 +12,7 @@ from pathlib import Path
 from orderguard import store
 from orderguard.agent import handle, snapshot
 from orderguard.trace import trace_installed
+from orderguard.ollama import MODELS
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = {
@@ -75,7 +76,13 @@ class Handler(BaseHTTPRequestHandler):
                 state = snapshot(self.server.path, self.token())
             except ValueError:
                 state = None
-            return self.send({"session": state, "traceai": self.server.traceai})
+            return self.send(
+                {
+                    "session": state,
+                    "traceai": self.server.traceai,
+                    "model": self.server.llm,
+                }
+            )
         return self.send({"error": "Not found"}, 404)
 
     def do_POST(self):
@@ -126,7 +133,9 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 return self.send({"error": "Not found"}, 404)
             command["lang"] = data.get("lang", "en")
-            handle(path, token, command, record=self.server.traceai)
+            handle(
+                path, token, command, record=self.server.traceai, llm=self.server.llm
+            )
             self.send(snapshot(path, token))
         except (TypeError, ValueError, UnicodeError):
             self.send(
@@ -137,9 +146,10 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
-def server(path, port=8765, tracing=True):
+def server(path, port=8765, tracing=True, llm=None):
     store.initialize(path)
     srv = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    srv.llm = llm
     srv.path = path
     srv.traceai = tracing and trace_installed()
     return srv
@@ -151,14 +161,21 @@ if __name__ == "__main__":
     args.add_argument("--open", action="store_true")
     args.add_argument("--db", type=Path, default=ROOT / "demo.sqlite")
     args.add_argument("--no-trace", action="store_true")
+    args.add_argument(
+        "--ollama",
+        choices=MODELS,
+        help="Use an installed local model for constrained intent proposals",
+    )
     opts = args.parse_args()
-    with server(opts.db, opts.port, not opts.no_trace) as srv:
+    with server(opts.db, opts.port, not opts.no_trace, opts.ollama) as srv:
         url = f"http://127.0.0.1:{srv.server_port}/"
         print(
             "OrderGuard AI | Synthetic demo |",
             url,
             "| TraceAI",
             srv.traceai,
+            "| Intent model",
+            opts.ollama or "retrieval",
             flush=True,
         )
         if opts.open:

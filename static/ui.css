@@ -786,3 +786,14 @@ details code {
     margin: 14px 0;
   }
 }
+
+#progress:not(:empty) {
+  padding-block-start: 12px;
+  font-size: 13px;
+  color: #156059;
+  font-weight: 600;
+}
+#chat[aria-busy] {
+  cursor: progress;
+  opacity: 0.72;
+}
