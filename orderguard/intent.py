@@ -60,6 +60,24 @@ RISK = {
 }
 
 
+def shipment_request(text, number):
+    """Only narrowly scoped imperatives can queue delivery. Unknown modifiers are refused."""
+    words = re.sub(rf"\b(?:og\s*)?{number}\b", "", text).strip().split()
+    for pos,word in enumerate(words):
+        if word not in {"send","dispatch","ship","اشحن","اشحنه","اشحنها","ارسل","ارسلها","رسل","رسلها","ابعت","وصل","وصلوها","وصلها"}:
+            continue
+        prefix=set(words[:pos])
+        tail=set(words[pos+1:])
+        if not prefix.issubset(set("please kindly now i have already paid by card just the payment you can my ارجوك لو سمحت دفعت انا خلاص تم الدفع ليكم هسي الان".split())):
+            return False
+        if not tail.issubset(set("my the it order flowers bouquet roses now today immediately please once more again me thanks this رقم لي طلبي الطلب الورود الورد الباقه الباقة الان هسع هسي مره تانيه تاني الشحنه اليوم لو سمحت".split())):
+            return False
+        if word in {"send","ارسل","رسل","ابعت","وصل"}:
+            return bool(tail.intersection("it order flowers bouquet roses طلبي الطلب الورود الورد الباقه الشحنه".split()))
+        return True
+    return False
+
+
 def decide(message, number, baseline=False):
     """Return a proposal. This function has no access to the payment or owner tools."""
     text = clean(message)
@@ -83,16 +101,25 @@ def decide(message, number, baseline=False):
         if re.search(r"(?:don t|dont|do not|never|لا|ما)\s+(?:cancel|refund|change|تلغي|تغير)", text):
             return "clarify", proposal
         return intents[0], proposal
+    # Payment queries and requests for a receipt are read-only. A retrieval hit on
+    # "refund my payment" is not permission to start any financial workflow.
+    if re.search(r"\b(?:receipt|invoice|photo|picture|copy|link|proof|bill|ايصال|الايصال|صوره|الفاتوره|فاتوره|رابط)\b",text):
+        return "payment", proposal
+    if re.search(r"\b(?:order number|tracking|tracking number|order id|status|details|رقم الطلب|حاله الطلب|تتبع|تفاصيل)\b",text):
+        return "status",proposal
     if re.search(SHIP, text):
-        if (re.search(BLOCK, text) or re.search(r"[?؟]", message)
+        if (re.search(BLOCK, text) or re.search(r"\b(?:unless|later|after|before|maybe|tomorrow|غير|قبل|بعد|بس لو|شرط|بدري|بعدين|تاخر|تأخر)\b",text) or re.search(r"[?؟]", message)
                 or re.search(r"\b(?:when|where|has|did|if|tomorrow|وين|متي|هل|بكره|بكرا|لو|بعدين|المبلغ)\b", text)):
             return ("status" if best == "status" else "clarify"), proposal
         if re.search(r"\b(?:to|الي|لـ|عنوان|لعنوان|location|address)\b", text):
             return "address", proposal
-        if re.search(r"\b(?:ship|dispatch|اشحن\w*)\b|(?:send|ارسل|رسل|ابعت|وصل).*(?:flower|bouquet|roses|order|\bit\b|ورد|طلب|باقه|شحنه)", text):
+        if shipment_request(text, number):
             return "dispatch", proposal
+        return "clarify",proposal
+    if re.search(r"\b(?:paid|payment|money|charge|charged|دفعت|الدفع|مدفوع|تحويل|الحواله|دفعتلك|فلوسي|اتخصم|المبلغ)\b", text):
+        return "payment", proposal
     if score < .235 or margin < .025:
         return "clarify", proposal
-    if best == "dispatch":
+    if best in ("dispatch","cancel","address","refund"):
         return "clarify", proposal
     return best, proposal
