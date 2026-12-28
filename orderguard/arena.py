@@ -113,7 +113,7 @@ class OrderWorld:
                 )
             ]
 
-    def step(self, action, *, tracing=False):
+    def step(self, action, *, tracing=False, llm=None):
         if self.done:
             raise RuntimeError("Reset the world before another action")
         self.done = True
@@ -124,6 +124,7 @@ class OrderWorld:
                 {"type": "chat", "text": self.text},
                 baseline=action == "baseline",
                 record=tracing,
+                llm=llm if action == "agent" else None,
             )
         elif action in (
             "status",

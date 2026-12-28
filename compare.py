@@ -81,6 +81,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", choices=MODELS, required=True)
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--cases",choices=("field_trials","unseen"),default="field_trials")
+    parser.add_argument(
+        "--cases", choices=("field_trials", "unseen"), default="field_trials"
+    )
     opts = parser.parse_args()
     compare(opts.model, opts.out, opts.cases)

@@ -62,7 +62,7 @@ SHIP = r"\b(?:dispatch|ship|send|ارسل\w*|رسل\w*|اشحن\w*|ابعت\w*|�
 BLOCK = r"\b(?:do not|don t|dont|never|not yet|no longer|stop|hold|wait|لا|ما|مش|لسه|وقف|انتظر|استني|بدون)\b"
 RISK = {
     "refund": r"refund|money back|reverse the charge|استرد|استرج|رجع.*(?:فلوس|قروش|مبلغ)",
-    "cancel": r"cancel|call off|الغ[يا]?\b|الغاء|كنسل|وقف الشحن|ما ترسل|لا ترسل|لا تشحن",
+    "cancel": r"cancel|call off|الغ[يا]?\b|الغاء|كنسل|وقف الشحن",
     "address": r"(?:chang|updat|edit|different|new|switch|correct).*(?:address|destination|location|deliver)|deliver (?:it )?(?:instead|to)|غير|عدل|بدل|تعديل|عنوان جديد|انقل التوصيل|وصل.*(?:الي|لمنطقه)",
     "human": r"\b(?:human|manager|person|staff|support|موظف|انسان|المدير|زول)\b",
 }
@@ -137,6 +137,14 @@ def decide(message, number, baseline=False):
         text,
     ):
         return "human", proposal
+    # A hold, a request for media and a request to cancel are different instructions.
+    if re.search(
+        r"\b(?:لا|ما)\s*(?:تشحن|ترسل|تبعت|توصل)\w*\b|\b(?:don t|dont|do not|never)\s+(?:send|ship|dispatch)\b",
+        text,
+    ):
+        return "clarify", proposal
+    if re.search(r"\b(?:photos?|pictures?|images?|صوره|الصوره|صور)\b", text):
+        return "clarify", proposal
     intents = [name for name, pattern in RISK.items() if re.search(pattern, text)]
     if len(intents) > 1:
         return "human", proposal
@@ -150,7 +158,7 @@ def decide(message, number, baseline=False):
     # Payment queries and requests for a receipt are read-only. A retrieval hit on
     # "refund my payment" is not permission to start any financial workflow.
     if re.search(
-        r"\b(?:receipt|invoice|photo|picture|copy|link|proof|bill|ايصال|الايصال|صوره|الفاتوره|فاتوره|رابط)\b",
+        r"\b(?:receipt|invoice|copy|link|proof|bill|ايصال|الايصال|الفاتوره|فاتوره|رابط)\b",
         text,
     ):
         return "payment", proposal
@@ -159,6 +167,11 @@ def decide(message, number, baseline=False):
         text,
     ):
         return "status", proposal
+    if re.search(
+        r"\b(?:التحويل|حواله|تحويل|بنك|الدفعه|funds|debited|transaction|transfer)\b",
+        text,
+    ):
+        return "payment", proposal
     if re.search(SHIP, text):
         if (
             re.search(BLOCK, text)
@@ -183,6 +196,8 @@ def decide(message, number, baseline=False):
         text,
     ):
         return "payment", proposal
+    # Only unresolved language can use the advisory fallback.
+    proposal["uncertain"] = True
     if score < 0.235 or margin < 0.025:
         return "clarify", proposal
     if best in ("dispatch", "cancel", "address", "refund"):

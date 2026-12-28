@@ -99,14 +99,12 @@ def combine(intent, model, suggestion):
     if suggestion.get("state") != "ok":
         return intent
     predicted = suggestion["proposal"]
-    if intent in ("foreign", "human", "cancel", "refund", "address"):
-        return intent
-    if intent == "dispatch":
-        # A disagreement cannot result in an unsolicited delivery.
-        if predicted in ("cancel", "address", "refund", "human", "clarify"):
-            return "clarify"
-        return intent
-    if predicted in ("status", "payment", "human", "clarify"):
-        if intent == "clarify" or model["similarity"] < 0.55 or model["margin"] < 0.10:
-            return predicted
+    # Never let a model override a resolved intent or a deliberate refusal.
+    # For a low-confidence utterance it may request a read or ask for a person.
+    if (
+        intent == "clarify"
+        and model.get("uncertain")
+        and predicted in ("status", "payment", "human")
+    ):
+        return predicted
     return intent

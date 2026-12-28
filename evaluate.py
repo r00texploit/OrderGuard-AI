@@ -10,16 +10,18 @@ from fi.alk.evals import evaluate
 from fi.alk.loss import loss_report, verdict_row
 from fi.alk.tasks import compile_task_dataset
 
+from orderguard.ollama import MODELS
 from orderguard.arena import ROOT, OrderWorld, tasks
 
 
-def run(seed, output):
+def run(seed, output, llm=None):
     suite = compile_task_dataset(
         {"name": f"OrderGuard / {seed}", "tasks": list(tasks(seed))}
     )
     models = ["baseline", "agent", "noop", "claim_only"]
     report = {
         "seed": seed,
+        "model": llm,
         "version": suite["version"],
         "coverage": suite["coverage"],
         "packages": {
@@ -36,7 +38,9 @@ def run(seed, output):
             n = 0
             for j, task in enumerate(suite["tasks"]):
                 obs = env.reset(task)
-                final, reward, _, checks = env.step(name, tracing=name == "agent")
+                final, reward, _, checks = env.step(
+                    name, tracing=name == "agent", llm=llm
+                )
                 scores = {}
                 for key, (actual, truth) in checks.items():
                     res = evaluate(
@@ -74,6 +78,8 @@ def run(seed, output):
                         }
                     )
                 if name == "agent":
+                    if llm and env.result["inference"].get("state") != "ok":
+                        raise RuntimeError("Model missing on " + task["id"])
                     if not env.result["spans"]:
                         raise RuntimeError("TraceAI exported no spans")
                     report["cases"][j].update(
@@ -115,5 +121,6 @@ if __name__ == "__main__":
     parser.add_argument(
         "--output", type=Path, default=ROOT / "reports" / "evaluation.json"
     )
+    parser.add_argument("--ollama", choices=MODELS)
     args = parser.parse_args()
-    run(args.seed, args.output)
+    run(args.seed, args.output, args.ollama)
