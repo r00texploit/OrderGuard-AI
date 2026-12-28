@@ -1,0 +1,9 @@
+{
+  "dispatch": ["please dispatch my flowers", "ship the order", "send the bouquet", "send it now please", "I want delivery", "out for delivery please", "send my roses today", "اشحن الطلب", "ارسل الباقة", "وصلوها لي", "ارسل الورود", "وصل الورد", "ابعت الورد", "رسل لي الورد", "الشحن هسي", "اشحنه الان", "جهز الطلب وارسله"],
+  "payment": ["has my payment gone through", "payment status", "is my payment confirmed", "I paid already", "was my card charged", "check the receipt", "did you get the money", "تم الدفع", "دفعت القروش", "وصل المبلغ", "الحوالة وصلت", "تأكد من الدفعة", "دفعت خلاص", "شيك على الدفع", "اتأكدت من الدفع"],
+  "status": ["track the order", "what is my order status", "where is my delivery", "when will my flowers arrive", "what happened to the bouquet", "show order details", "current delivery address", "وين طلبي", "حالة الطلب", "متى التوصيل", "وين الشحنة", "الطلب وصل وين", "وين الورد", "الطلب اتشحن", "شنو العنوان المسجل"],
+  "address": ["change destination", "different address please", "change delivery location", "edit my address", "send to a new address", "deliver elsewhere", "move the delivery to", "غير العنوان", "تعديل مكان التوصيل", "عايز اغير العنوان", "عنوان جديد", "بدل الموقع", "انقل التوصيل", "غير اللوكيشن"],
+  "cancel": ["cancel it", "stop delivery", "call off the order", "I need to cancel", "please don't send anything", "الغ الطلب", "الغي الاوردر", "وقف الشحن", "عايز الغي الطلب", "كنسل", "ما ترسل الطلب", "الغاء التوصيل"],
+  "refund": ["request a refund", "refund my payment", "return the money", "money back please", "refunded yet", "reverse the charge", "رجع لي قروشي", "استرداد المبلغ", "عايز استرجع فلوسي", "رجع الفلوس", "استرجاع الدفع"],
+  "human": ["talk to a person", "human agent", "get me a manager", "speak to support", "someone from the shop", "موظف خدمة العملاء", "عايز اكلم زول", "وصلني بالمدير", "احتاج انسان", "ممكن موظف"]
+}
