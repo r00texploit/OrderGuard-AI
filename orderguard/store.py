@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS receipts (
  PRIMARY KEY (token,event));
 CREATE TABLE IF NOT EXISTS outbox (
  token TEXT PRIMARY KEY, ref TEXT, district TEXT);
+CREATE TABLE IF NOT EXISTS inbox(source_id TEXT PRIMARY KEY,token TEXT,payload TEXT);
 CREATE TABLE IF NOT EXISTS turns (
  seq INTEGER PRIMARY KEY, token TEXT, payload TEXT);
 CREATE INDEX IF NOT EXISTS timeline ON turns(token,seq);
@@ -180,10 +181,12 @@ class Shop:
         return result
 
     def log(self, row):
-        self.db.execute(
+        cur = self.db.execute(
             "INSERT INTO turns(token,payload) VALUES (?,?)",
             (self.token, json.dumps(row, ensure_ascii=False)),
         )
+
+        return cur.lastrowid
 
     def history(self):
         rows = self.db.execute(

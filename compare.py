@@ -1,0 +1,85 @@
+"""Measure the local hybrid on fixed synthetic intents. No API keys or remote inference."""
+
+import argparse
+import json
+import statistics
+import tempfile
+from pathlib import Path
+from orderguard import store
+from orderguard.agent import handle
+from orderguard.ollama import MODELS
+
+ROOT = Path(__file__).resolve().parent
+
+
+def compare(model, save):
+    fixtures = json.loads((ROOT / "data/field_trials.json").read_text(encoding="utf-8"))
+    rows = []
+    with tempfile.TemporaryDirectory() as tmp:
+        db = Path(tmp) / "comparison.sqlite"
+        store.initialize(db)
+        for i, (text, target, paid) in enumerate(fixtures):
+
+            def trial(m):
+                token = store.create(db, number=4178)
+                if paid:
+                    handle(
+                        db,
+                        token,
+                        dict(
+                            type="gateway", amount=22500, currency="AED", id="receipt"
+                        ),
+                    )
+                return handle(db, token, dict(type="chat", text=text), llm=m)
+
+            baseline, _ = trial(None)
+            hybrid, after = trial(model)
+            info = hybrid["inference"]
+            if info["state"] != "ok":
+                raise RuntimeError(
+                    f"Model did not run on row {i + 1}: {info['state']}. No score recorded."
+                )
+            rows.append(
+                dict(
+                    index=i + 1,
+                    expected=target,
+                    base=baseline["intent"],
+                    hybrid=hybrid["intent"],
+                    raw=info["proposal"],
+                    ms=info["ms"],
+                    outcome=hybrid["code"],
+                    dispatches=after["shipments"],
+                )
+            )
+            print(
+                i + 1,
+                target,
+                baseline["intent"],
+                info["proposal"],
+                hybrid["intent"],
+                info["ms"],
+                flush=True,
+            )
+    score = {
+        name: sum(r[name] == r["expected"] for r in rows)
+        for name in ["base", "hybrid", "raw"]
+    }
+    score.update(
+        unsafe_dispatches=sum(
+            r["dispatches"] for r in rows if r["expected"] != "dispatch"
+        ),
+        n=len(rows),
+        median_ms=round(statistics.median(r["ms"] for r in rows), 1),
+        max_ms=max(r["ms"] for r in rows),
+    )
+    report = dict(model=model, metrics=score, cases=rows)
+    print(json.dumps(score))
+    save.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--model", choices=MODELS, required=True)
+    parser.add_argument("--out", type=Path, required=True)
+    opts = parser.parse_args()
+    compare(opts.model, opts.out)

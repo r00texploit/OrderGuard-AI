@@ -2,6 +2,7 @@
 
 import re
 
+from . import ollama
 from .intent import clean, decide
 from .store import AREAS, Shop, transaction
 from .trace import Trace
@@ -135,7 +136,9 @@ def render(code, order, ar):
     return reply
 
 
-def handle(path, token, command, *, record=False, baseline=False):
+def handle(
+    path, token, command, *, record=False, baseline=False, llm=None, source_id=None
+):
     """Every turn reads committed evidence, plans, executes and checks the result atomically."""
     log = Trace(record)
     kind = command["type"]
@@ -145,16 +148,34 @@ def handle(path, token, command, *, record=False, baseline=False):
         if kind == "chat"
         else command.get("lang") == "ar"
     )
-    with transaction(path) as db:
-        shop = Shop(db, token)
-        with log.step("orderguard.turn", "agent") as root:
+    suggestion = {}
+    with log.step("orderguard.turn", "agent") as root:
+        # Model latency must never block a payment transaction or another shop.
+        if llm and kind == "chat" and not baseline:
+            with log.step("ollama.classify", "llm") as detail:
+                suggestion = ollama.classify(text, llm)
+                detail.update(suggestion)
+        with transaction(path) as db:
+            shop = Shop(db, token)
+            if source_id:
+                prev = db.execute(
+                    "SELECT token,payload FROM inbox WHERE source_id=?", (source_id,)
+                ).fetchone()
+                if prev:
+                    if prev["token"] != token:
+                        raise ValueError("Reused message key")
+                    import json
+
+                    return json.loads(prev["payload"]), shop.read()
             with log.step("thread.lookup") as scope:
                 before = shop.read()
                 scope.update(linked=True)
             if kind == "chat":
                 with log.step("intent.rank", "chain") as info:
                     intent, model = decide(text, before["number"], baseline)
-                    info.update(**model, intent=intent)
+                    base_intent = intent
+                    intent = ollama.combine(intent, model, suggestion)
+                    info.update(**model, base=base_intent, intent=intent)
                 with log.step("ledger.read") as info:
                     info.update(
                         paid=bool(before["paid"]),
@@ -205,18 +226,36 @@ def handle(path, token, command, *, record=False, baseline=False):
                 check.update(shipments=after["shipments"], grounded=True)
                 reply = render(code, after, ar)
             root.update(channel=kind, decision=code)
-        steps = log.finish()
-        turn = {
-            "kind": kind,
-            "text": text,
-            "intent": intent,
-            "code": code,
-            "reply": reply,
-            "steps": steps,
-            "spans": log.records,
-        }
-        shop.log(turn)
-        return turn, after
+            turn = {
+                "kind": kind,
+                "text": text,
+                "intent": intent,
+                "code": code,
+                "reply": reply,
+                "steps": list(log.steps),
+                "spans": [],
+                "inference": suggestion,
+            }
+            # Materialize the decision receipt in the very transaction that made it.
+            if source_id:
+                import json
+
+                db.execute(
+                    "INSERT INTO inbox VALUES (?,?,?)",
+                    (source_id, token, json.dumps(turn)),
+                )
+            seq = shop.log(turn)
+    turn["steps"] = log.finish()
+    turn["spans"] = log.records
+    # Spans finish outside the write lock. A crash here leaves the durable decision intact.
+    import json
+
+    with transaction(path) as db:
+        db.execute(
+            "UPDATE turns SET payload=? WHERE seq=? AND token=?",
+            (json.dumps(turn, ensure_ascii=False), seq, token),
+        )
+    return turn, after
 
 
 def snapshot(path, token):
