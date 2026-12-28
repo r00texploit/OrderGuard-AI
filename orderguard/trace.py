@@ -11,9 +11,10 @@ class Trace:
         if enabled:
             from fi_instrumentation import FITracer
             from opentelemetry.sdk.trace import TracerProvider
+            from opentelemetry.sdk.trace.sampling import ALWAYS_ON
             from opentelemetry.sdk.trace.export import SimpleSpanProcessor
             from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
-            self.provider = TracerProvider(shutdown_on_exit=False)
+            self.provider = TracerProvider(shutdown_on_exit=False, sampler=ALWAYS_ON)
             self.sink = InMemorySpanExporter()
             self.provider.add_span_processor(SimpleSpanProcessor(self.sink))
             self.tracer = FITracer(self.provider.get_tracer("orderguard"))

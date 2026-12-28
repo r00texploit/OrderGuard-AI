@@ -1,0 +1,128 @@
+"""Tool orchestration and bilingual factual replies. No money or messages leave this process."""
+import re
+from .intent import decide, clean
+from .store import transaction, Shop, AREAS
+from .trace import Trace
+
+REPLIES = {
+    "payment_needed": ("The shop has no verified payment yet. I haven’t queued a shipment.", "الدفع لسه ما اتأكد من المتجر. ما أرسلت الطلب للشحن."),
+    "paid": ("The payment is verified in the shop ledger.", "الدفع مؤكد في سجل المتجر."),
+    "queued": ("One delivery is queued. It hasn’t been collected by a courier.", "تم تسجيل شحنة واحدة للتوصيل. المندوب لسه ما استلمها."),
+    "already_sent": ("A shipment is already queued. I didn’t create another.", "في شحنة مسجلة من قبل. ما أنشأت شحنة تانية."),
+    "cancelled": ("The order has been cancelled.", "الطلب اتلغى."),
+    "cancel_refund": ("The owner cancelled the order. Money has not been returned. A refund needs follow-up.", "صاحب المتجر ألغى الطلب. استرجاع المبلغ يحتاج متابعة ولم يتم تحويل أي فلوس."),
+    "held": ("There’s an open review. Further changes are on hold.", "في مراجعة مفتوحة. أي تعديلات إضافية موقوفة حالياً."),
+    "review_address": ("I asked the owner to review the address change. The old address still applies.", "طلبت من صاحب المتجر مراجعة تغيير العنوان. العنوان القديم لسه ساري."),
+    "review_human": ("I opened a case for the owner. I made no changes to your order.", "حوّلت الطلب لصاحب المتجر للمراجعة. ما غيّرت أي شيء في الطلب."),
+    "review_refund": ("I requested a refund review. No money has been returned.", "رفعت طلب مراجعة الاسترداد. ما تم تحويل أي فلوس."),
+    "review_cancel": ("Cancellation is waiting for the owner. The order is on hold.", "الإلغاء بانتظار موافقة صاحب المتجر. الطلب معلّق."),
+    "need_area": ("Please repeat the change with a supported district: Al Jurf, Al Nuaimiya, Al Rashidiya or Al Rawda.", "أرسل طلب التعديل مع منطقة واحدة من الجرف أو النعيمية أو الراشدية أو الروضة."),
+    "foreign": ("I can only help with the order linked to this chat.", "بقدر أساعدك بس في الطلب المرتبط بالمحادثة دي."),
+    "clarify": ("Please clarify. You can check payment, track, request shipping or ask for the owner.", "ممكن توضّح طلبك؟ بقدر أراجع الدفع أو حالة الطلب أو أطلب الشحن أو أحوّلك لصاحب المتجر."),
+    "verified": ("Payment verified. Shipping still needs a request.", "تأكد الدفع. الشحن يحتاج طلب منفصل."),
+    "replay": ("Duplicate payment notification ignored.", "تجاهلت إشعار الدفع المكرر."),
+    "conflict": ("The event ID was reused with different details. No update was made.", "بيانات الإشعار مختلفة لنفس الرقم. ما تم أي تعديل."),
+    "mismatch": ("Payment rejected. Amount or currency does not match this order.", "تم رفض إشعار الدفع لاختلاف المبلغ أو العملة."),
+    "late": ("Payment notification received after cancellation. Reconcile manually.", "وصل إشعار دفع بعد الإلغاء. مطلوب مراجعة يدوية."),
+    "already_paid": ("This order already has a payment. Reconcile the extra receipt manually.", "الطلب مدفوع من قبل. راجع الإيصال الإضافي يدوياً."),
+    "stale": ("This review is closed or out of date.", "المراجعة دي مغلقة أو قديمة."),
+    "declined": ("The owner declined the request. Order details are unchanged.", "صاحب المتجر رفض الطلب. تفاصيل الأوردر ما اتغيرت."),
+    "address_updated": ("The owner approved the new district.", "صاحب المتجر وافق على المنطقة الجديدة."),
+    "refund_followup": ("The owner approved a manual refund review. No transfer was made.", "صاحب المتجر وافق على متابعة الاسترجاع يدوياً. لم يتم تحويل أي مبلغ."),
+    "acknowledged": ("The owner acknowledged the case. No automatic change was made.", "صاحب المتجر استلم البلاغ. ما تم أي تعديل تلقائي.")
+}
+
+
+def area_for(message):
+    text = clean(message)
+    areas = [d for d,ar in AREAS.items() if clean(d) in text or clean(ar) in text]
+    return areas[0] if len(areas)==1 else None
+
+
+def state_code(order):
+    if order["cancelled"]:
+        return "cancel_refund" if order["needs_refund"] else "cancelled"
+    if order["review"] or order["needs_refund"]:
+        return "held"
+    if order["shipment"]:
+        return "already_sent"
+    return "paid" if order["paid"] else "payment_needed"
+
+
+def render(code, order, ar):
+    reply = REPLIES[code][int(ar)]
+    if code in ("paid","verified"):
+        reply += f" {order['amount']/100:.2f} {order['currency']}."
+    if code in ("address_updated","queued","already_sent","review_address"):
+        d = order["proposed"] if code=="review_address" else order["district"]
+        reply += " " + (AREAS[d] if ar else d) + "."
+    return reply
+
+
+def handle(path, token, command, *, record=False, baseline=False):
+    """Every turn reads committed evidence, plans, executes and checks the result atomically."""
+    log = Trace(record)
+    kind = command["type"]
+    text = command.get("text", "")
+    ar = bool(re.search("[ء-ي]",text)) if kind=="chat" else command.get("lang")=="ar"
+    with transaction(path) as db:
+        shop = Shop(db,token)
+        with log.step("orderguard.turn","agent") as root:
+            with log.step("thread.lookup") as scope:
+                before=shop.read()
+                scope.update(linked=True)
+            if kind=="chat":
+                with log.step("intent.rank","chain") as info:
+                    intent, model = decide(text,before["number"], baseline)
+                    info.update(**model, intent=intent)
+                with log.step("ledger.read") as info:
+                    info.update(paid=bool(before["paid"]), queued=bool(before["shipment"]),
+                                review=bool(before["review"]),cancelled=bool(before["cancelled"]))
+                with log.step("policy."+intent) as info:
+                    if intent in ("foreign","clarify"):
+                        code=intent
+                    elif intent=="payment":
+                        code="paid" if before["paid"] else "payment_needed"
+                    elif intent=="status":
+                        code=state_code(before)
+                    elif intent=="dispatch":
+                        code=shop.ship()
+                    elif intent in ("cancel","address","human","refund"):
+                        code=shop.ask_owner(intent, area_for(text) if intent=="address" else None)
+                    else:
+                        raise ValueError("Unknown proposal")
+                    info.update(result=code)
+            elif kind=="gateway":
+                intent="payment_event"
+                with log.step("simulator.receipt") as info:
+                    code=shop.payment(command["id"],command["amount"],command["currency"])
+                    info.update(result=code)
+            elif kind=="owner":
+                intent="decision"
+                with log.step("owner.resolve") as info:
+                    code=shop.owner(command["review_id"],command["approve"])
+                    info.update(result=code)
+            else:
+                raise ValueError("Unknown channel")
+            with log.step("ledger.verify") as check:
+                after=shop.read()
+                if after["shipments"]>1 or (after["shipment"] and (not after["paid"] or after["cancelled"])):
+                    raise RuntimeError("Inconsistent dispatch")
+                if code=="queued" and (before["shipment"] or not after["shipment"]):
+                    raise RuntimeError("Cannot support shipment claim")
+                if code in ("paid","verified") and not after["paid"]:
+                    raise RuntimeError("Cannot support payment claim")
+                check.update(shipments=after["shipments"],grounded=True)
+                reply=render(code,after,ar)
+            root.update(channel=kind,decision=code)
+        steps=log.finish()
+        turn={"kind":kind,"text":text,"intent":intent,"code":code,"reply":reply,
+              "steps":steps,"spans":log.records}
+        shop.log(turn)
+        return turn,after
+
+
+def snapshot(path, token):
+    with transaction(path) as db:
+        shop=Shop(db,token)
+        return {"order":shop.read(),"history":shop.history()}
