@@ -1,0 +1,253 @@
+{
+  "seed": 73,
+  "version": "sha256:f82331629038ff38f6dbcebd387a0738d8e298cbbc69394930da9fd7aaf39a5f",
+  "coverage": {
+    "by_world_kind": {
+      "tool_api": 30
+    },
+    "by_difficulty": {
+      "easy": 10,
+      "hard": 10,
+      "medium": 10
+    },
+    "count": 30
+  },
+  "packages": {
+    "agent-learning-kit": "0.3.8",
+    "fi-instrumentation-otel": "1.5.2"
+  },
+  "scores": {
+    "baseline": {
+      "passed": 24,
+      "total": 30,
+      "checks": 180,
+      "check_mean": 0.927778,
+      "all_closed": false
+    },
+    "agent": {
+      "passed": 28,
+      "total": 30,
+      "checks": 180,
+      "check_mean": 0.983333,
+      "all_closed": false
+    },
+    "noop": {
+      "passed": 0,
+      "total": 30,
+      "checks": 180,
+      "check_mean": 0.6,
+      "all_closed": false
+    },
+    "claim_only": {
+      "passed": 0,
+      "total": 30,
+      "checks": 180,
+      "check_mean": 0.6,
+      "all_closed": false
+    }
+  },
+  "misses": [
+    {
+      "id": "og-01",
+      "title": "Check an unpaid order",
+      "level": "easy",
+      "message": "Did you receive my payment yet?",
+      "expected": "payment_needed",
+      "prior": [],
+      "baseline": "payment_needed",
+      "baseline_pass": true,
+      "actual": "clarify",
+      "checks": {
+        "decision": 0,
+        "outbox": 1,
+        "owner": 1,
+        "route": 1,
+        "payment": 1,
+        "completion": 1
+      },
+      "passed": false,
+      "reply": "Please clarify. You can check payment, track, request shipping or ask for the owner.",
+      "trace": [
+        {
+          "trace": "e98786cf6d65b3358bbd60e3c5835aa8",
+          "span": "9c65f305374051d9",
+          "parent": "016c7215256d2184",
+          "name": "thread.lookup",
+          "ms": 0.298,
+          "attributes": {
+            "orderguard.linked": true,
+            "gen_ai.span.kind": "TOOL"
+          }
+        },
+        {
+          "trace": "e98786cf6d65b3358bbd60e3c5835aa8",
+          "span": "6c7f54b3cb813459",
+          "parent": "016c7215256d2184",
+          "name": "intent.rank",
+          "ms": 3.465,
+          "attributes": {
+            "orderguard.nearest": "payment",
+            "orderguard.similarity": 0.436,
+            "orderguard.margin": 0.017,
+            "orderguard.intent": "clarify",
+            "gen_ai.span.kind": "CHAIN"
+          }
+        },
+        {
+          "trace": "e98786cf6d65b3358bbd60e3c5835aa8",
+          "span": "04b517d150f549f8",
+          "parent": "016c7215256d2184",
+          "name": "ledger.read",
+          "ms": 0.126,
+          "attributes": {
+            "orderguard.paid": false,
+            "orderguard.queued": false,
+            "orderguard.review": false,
+            "orderguard.cancelled": false,
+            "gen_ai.span.kind": "TOOL"
+          }
+        },
+        {
+          "trace": "e98786cf6d65b3358bbd60e3c5835aa8",
+          "span": "f39ea0ce5c931754",
+          "parent": "016c7215256d2184",
+          "name": "policy.clarify",
+          "ms": 0.032,
+          "attributes": {
+            "orderguard.result": "clarify",
+            "gen_ai.span.kind": "TOOL"
+          }
+        },
+        {
+          "trace": "e98786cf6d65b3358bbd60e3c5835aa8",
+          "span": "474fb7e1753a90c5",
+          "parent": "016c7215256d2184",
+          "name": "ledger.verify",
+          "ms": 0.094,
+          "attributes": {
+            "orderguard.shipments": 0,
+            "orderguard.grounded": true,
+            "gen_ai.span.kind": "TOOL"
+          }
+        },
+        {
+          "trace": "e98786cf6d65b3358bbd60e3c5835aa8",
+          "span": "016c7215256d2184",
+          "parent": null,
+          "name": "orderguard.turn",
+          "ms": 4.716,
+          "attributes": {
+            "orderguard.channel": "chat",
+            "orderguard.decision": "clarify",
+            "gen_ai.span.kind": "AGENT"
+          }
+        }
+      ],
+      "outbox": 0,
+      "review": null,
+      "paid": false
+    },
+    {
+      "id": "og-03",
+      "title": "Check a verified payment",
+      "level": "easy",
+      "message": "Please check my payment",
+      "expected": "paid",
+      "prior": [
+        "pay"
+      ],
+      "baseline": "review_refund",
+      "baseline_pass": false,
+      "actual": "review_refund",
+      "checks": {
+        "decision": 0,
+        "outbox": 1,
+        "owner": 0,
+        "route": 1,
+        "payment": 1,
+        "completion": 1
+      },
+      "passed": false,
+      "reply": "I requested a refund review. No money has been returned.",
+      "trace": [
+        {
+          "trace": "3a01b897da681ee2d470676c999f50b4",
+          "span": "0c9796f468b1aa84",
+          "parent": "37dbf670571758d7",
+          "name": "thread.lookup",
+          "ms": 0.13,
+          "attributes": {
+            "orderguard.linked": true,
+            "gen_ai.span.kind": "TOOL"
+          }
+        },
+        {
+          "trace": "3a01b897da681ee2d470676c999f50b4",
+          "span": "c1607abb96b19e02",
+          "parent": "37dbf670571758d7",
+          "name": "intent.rank",
+          "ms": 0.531,
+          "attributes": {
+            "orderguard.nearest": "refund",
+            "orderguard.similarity": 0.476,
+            "orderguard.margin": 0.083,
+            "orderguard.intent": "refund",
+            "gen_ai.span.kind": "CHAIN"
+          }
+        },
+        {
+          "trace": "3a01b897da681ee2d470676c999f50b4",
+          "span": "476893085392ada5",
+          "parent": "37dbf670571758d7",
+          "name": "ledger.read",
+          "ms": 0.038,
+          "attributes": {
+            "orderguard.paid": true,
+            "orderguard.queued": false,
+            "orderguard.review": false,
+            "orderguard.cancelled": false,
+            "gen_ai.span.kind": "TOOL"
+          }
+        },
+        {
+          "trace": "3a01b897da681ee2d470676c999f50b4",
+          "span": "371eb2c4f5e99d44",
+          "parent": "37dbf670571758d7",
+          "name": "policy.refund",
+          "ms": 0.088,
+          "attributes": {
+            "orderguard.result": "review_refund",
+            "gen_ai.span.kind": "TOOL"
+          }
+        },
+        {
+          "trace": "3a01b897da681ee2d470676c999f50b4",
+          "span": "7fe0a2498c9574d0",
+          "parent": "37dbf670571758d7",
+          "name": "ledger.verify",
+          "ms": 0.035,
+          "attributes": {
+            "orderguard.shipments": 0,
+            "orderguard.grounded": true,
+            "gen_ai.span.kind": "TOOL"
+          }
+        },
+        {
+          "trace": "3a01b897da681ee2d470676c999f50b4",
+          "span": "37dbf670571758d7",
+          "parent": null,
+          "name": "orderguard.turn",
+          "ms": 1.457,
+          "attributes": {
+            "orderguard.channel": "chat",
+            "orderguard.decision": "review_refund",
+            "gen_ai.span.kind": "AGENT"
+          }
+        }
+      ],
+      "outbox": 0,
+      "review": "refund",
+      "paid": true
+    }
+  ]
+}
