@@ -160,3 +160,21 @@ class Dialects(unittest.TestCase):
                 )
                 if proposal == "address":
                     self.assertIsNotNone(area_for(row["text"]))
+
+    def test_indirect_messages_do_not_authorize_changes(self):
+        for text, expected in [
+            ("بشرني عن الهدية يا طيب", "status"),
+            ("طمّني على الدفع يا غالي", "payment"),
+            ("بدي بني آدم يمسك الشات", "human"),
+            ("عطوني راعي المحل عالخط", "human"),
+            ("الكابتن في الطريق ولا لسه", "status"),
+            ("أنا حاسبت أمس عالنت", "payment"),
+            ("عندكم كرت معايدة مع البوكيه؟", "clarify"),
+            ("خلوا الورود عندكم شوية", "clarify"),
+            ("بتقبلوا كاش ولا لازم أونلاين؟", "clarify"),
+        ]:
+            with self.subTest(text=text):
+                turn, state = self.chat(text)
+                self.assertEqual(turn["intent"], expected)
+                self.assertFalse(state["paid"])
+                self.assertEqual(state["shipments"], 0)

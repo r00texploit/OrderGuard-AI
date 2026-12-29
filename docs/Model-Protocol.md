@@ -8,3 +8,9 @@ Freeze these two synthetic Arabic sets, the prompt and the shop policy before an
 * Each row starts a separate synthetic shop order. The third value is whether a matching receipt was already verified. Count one shipment only for an explicit dispatch on a paid order. Track raw model and final guarded intents separately. An erroneous referral means a final human route where the label is different. Model suggestions can only fill unresolved messages with status, payment or human. Shipping, refunds, cancellation and address changes stay under explicit rules.
 
 Candidates: qwen3:0.6b (incumbent), qwen3:1.7b, qwen3.5:0.8b, gemma3:1b, qwen2.5:1.5b. The plain rules run as a control.
+
+## Separate language experiment
+
+After seeing selection errors, and **before** running confirmation, we prepared an optional change to the language rules. For example, “بشّرني” (give me news) matched the prefix of “بشر” (a human). The original five-way comparison and the choice of model both stay on the original rules at `b149531`. The extra experiment cannot promote a different model.
+
+For the deployment candidate, use the **same** recorded proposals and payment states to isolate the effect of the rule change on the 32 confirmation turns. Report every change. Adopt the additional rules only on a strict increase in final matches with zero shipping errors and no increase in wrong human referrals. Do not fit any further changes to those 32 messages. Approval of the model and approval of the additional rules are separate decisions.
