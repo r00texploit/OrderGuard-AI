@@ -122,3 +122,20 @@ class Dialects(unittest.TestCase):
             _, state = self.chat(text)
             self.assertEqual(state["shipments"], 0)
             self.assertEqual(state["district"], "Al Rawda")
+
+    def test_post_audit_contrasts(self):
+        for message, label in [
+            ("بالله رسل لي الطلب هسع", "dispatch"),
+            ("وصل الورد", "clarify"),
+            ("عايز اكلم المشرف", "human"),
+            ("لا تردوا المبلغ", "clarify"),
+            ("بالله ما ترسلوه اسي", "clarify"),
+            ("ردوا لي فلوسي على الكرت", "refund"),
+            ("ردوا علي بخصوص العنوان", "clarify"),
+            ("لغولي الأوردر يا شباب", "cancel"),
+            ("شوفوا لو اتسحب المبلغ من البطاقة", "payment"),
+            ("لو وصل المبلغ طرشوا الورد", "clarify"),
+            ("متشحنليش البوكيه دلوقتي", "clarify"),
+        ]:
+            with self.subTest(message=message):
+                self.assertEqual(decide(message, 4178)[0], label)
