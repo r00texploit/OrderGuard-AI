@@ -33,7 +33,7 @@ subprocess.run(
 )
 files = ["data/intent_examples.json"] + [
     "orderguard/" + part + ".py"
-    for part in ("__init__", "store", "intent", "ollama", "trace", "agent")
+    for part in ("__init__", "store", "language", "intent", "ollama", "trace", "agent")
 ]
 bundle = {file: read(root / file) for file in files}
 config = (

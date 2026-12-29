@@ -103,7 +103,9 @@ REPLIES = {
 
 
 def area_for(message):
-    text = clean(message)
+    text = re.sub(
+        r"\b(?:لل|عال|بال|فال|كال)(?=جرف|نعيميه|راشديه|روضه)", "ال", clean(message)
+    )
     areas = [d for d, ar in AREAS.items() if clean(d) in text or clean(ar) in text]
     return areas[0] if len(areas) == 1 else None
 
@@ -118,8 +120,27 @@ def state_code(order):
     return "paid" if order["paid"] else "payment_needed"
 
 
-def render(code, order, ar):
+def render(code, order, ar, intent=None):
     reply = REPLIES[code][int(ar)]
+    if intent == "status" and code in ("paid", "payment_needed", "already_sent"):
+        if code == "already_sent":
+            reply = (
+                "الشحنة مسجّلة مرة واحدة. ما عندي تأكيد باستلام المندوب أو وقت الوصول."
+                if ar
+                else "One dispatch is queued. Pickup and arrival time are unconfirmed."
+            )
+        elif code == "paid":
+            reply = (
+                "طلبك مدفوع، ولسه ما في شحنة مسجّلة. المبلغ المؤكد"
+                if ar
+                else "Your order is paid. No dispatch has been queued yet. Verified amount"
+            )
+        else:
+            reply = (
+                "طلبك بانتظار تأكيد الدفع. لسه ما سجّلنا شحنة."
+                if ar
+                else "Your order is waiting for payment confirmation. No dispatch is queued."
+            )
     if code in ("paid", "verified"):
         reply += f" {order['amount'] / 100:.2f} {order['currency']}."
     if code in ("address_updated", "queued", "already_sent", "review_address"):
@@ -224,7 +245,7 @@ def handle(
                 if code in ("paid", "verified") and not after["paid"]:
                     raise RuntimeError("Cannot support payment claim")
                 check.update(shipments=after["shipments"], grounded=True)
-                reply = render(code, after, ar)
+                reply = render(code, after, ar, intent)
             root.update(channel=kind, decision=code)
             turn = {
                 "kind": kind,

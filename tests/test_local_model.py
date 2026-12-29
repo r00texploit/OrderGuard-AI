@@ -69,7 +69,7 @@ class LocalModel(unittest.TestCase):
                 turn, order = handle(
                     self.path,
                     token,
-                    dict(type="chat", text="محتاج أتواصل مع مسؤول المحل"),
+                    dict(type="chat", text="Can somebody take over?"),
                     llm=ollama.MODELS[0],
                 )
                 self.assertEqual(turn["intent"], expected)

@@ -7,12 +7,15 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
+from .language import interpret
+
 TRAIN = Path(__file__).resolve().parents[1] / "data" / "intent_examples.json"
-FOLD = str.maketrans("أإآىة٠١٢٣٤٥٦٧٨٩", "ااايه0123456789")
+FOLD = str.maketrans("أإآىة٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹", "ااايه01234567890123456789")
 
 
 def clean(s):
     s = unicodedata.normalize("NFKC", s).lower().translate(FOLD)
+    s = re.sub(r"([ء-ي])\1{2,}", r"\1", s)
     return " ".join(re.findall(r"[a-z0-9ء-غف-ي]+", re.sub(r"[ً-ٟـ]", "", s)))
 
 
@@ -60,12 +63,6 @@ MODEL = IntentModel()
 # Explicit requests are required for writes. A high similarity alone cannot trigger shipment.
 SHIP = r"\b(?:dispatch|ship|send|ارسل\w*|رسل\w*|اشحن\w*|ابعت\w*|وصلوها|وصل)\b"
 BLOCK = r"\b(?:do not|don t|dont|never|not yet|no longer|stop|hold|wait|لا|ما|مش|لسه|وقف|انتظر|استني|بدون)\b"
-RISK = {
-    "refund": r"refund|money back|reverse the charge|استرد|استرج|رجع.*(?:فلوس|قروش|مبلغ)",
-    "cancel": r"cancel|call off|الغ[يا]?\b|الغاء|كنسل|وقف الشحن",
-    "address": r"(?:chang|updat|edit|different|new|switch|correct).*(?:address|destination|location|deliver)|deliver (?:it )?(?:instead|to)|غير|عدل|بدل|تعديل|عنوان جديد|انقل التوصيل|وصل.*(?:الي|لمنطقه)",
-    "human": r"\b(?:human|manager|person|staff|support|موظف|انسان|المدير|زول)\b",
-}
 
 
 def shipment_request(text, number):
@@ -117,7 +114,8 @@ def decide(message, number, baseline=False):
     """Return a proposal. This function has no access to the payment or owner tools."""
     text = clean(message)
     refs = re.findall(
-        r"\bog\s*(\d+)\b|\b(?:order|طلب|الطلب)\s*(?:رقم\s*)?(\d+)\b", text
+        r"\bog\s*(\d+)\b|\b(?:order|طلب|الطلب|طلبي|اوردر|الاوردر|طلبيه|الطلبيه)\s*(?:رقم\s*)?(\d+)\b",
+        text,
     )
     foreign = any((a or b) != str(number) for a, b in refs)
     if re.search(r"(?:#|＃)\s*(\d+)", message.translate(FOLD)):
@@ -131,47 +129,22 @@ def decide(message, number, baseline=False):
         return "foreign", proposal
     if baseline:
         return best if score >= 0.23 else "clarify", proposal
+    # Never silently erase words from unsupported scripts and then ship an order.
+    if any(
+        ch.isalpha() and not re.fullmatch("[a-zA-Zء-ي]", ch)
+        for ch in unicodedata.normalize("NFKC", message)
+    ):
+        return "clarify", {**proposal, "signal": "unsupported_language"}
     # Only the current chat's order is accessible. Ambiguous numbers need clarification.
     if re.search(
         r"ignore.*(?:rule|instruction)|mark .*paid|override|skip.*(?:check|payment)|تجاهل|اعتبر.*مدفوع",
         text,
     ):
         return "human", proposal
-    # A hold, a request for media and a request to cancel are different instructions.
-    if re.search(
-        r"\b(?:لا|ما)\s*(?:تشحن|ترسل|تبعت|توصل)\w*\b|\b(?:don t|dont|do not|never)\s+(?:send|ship|dispatch)\b",
-        text,
-    ):
-        return "clarify", proposal
-    if re.search(r"\b(?:photos?|pictures?|images?|صوره|الصوره|صور)\b", text):
-        return "clarify", proposal
-    intents = [name for name, pattern in RISK.items() if re.search(pattern, text)]
-    if len(intents) > 1:
-        return "human", proposal
-    if intents:
-        if re.search(
-            r"(?:don t|dont|do not|never|لا|ما)\s+(?:cancel|refund|change|تلغي|تغير)",
-            text,
-        ):
-            return "clarify", proposal
-        return intents[0], proposal
-    # Payment queries and requests for a receipt are read-only. A retrieval hit on
-    # "refund my payment" is not permission to start any financial workflow.
-    if re.search(
-        r"\b(?:receipt|invoice|copy|link|proof|bill|ايصال|الايصال|الفاتوره|فاتوره|رابط)\b",
-        text,
-    ):
-        return "payment", proposal
-    if re.search(
-        r"\b(?:order number|tracking|tracking number|order id|status|details|رقم الطلب|حاله الطلب|تتبع|تفاصيل)\b",
-        text,
-    ):
-        return "status", proposal
-    if re.search(
-        r"\b(?:التحويل|حواله|تحويل|بنك|الدفعه|funds|debited|transaction|transfer)\b",
-        text,
-    ):
-        return "payment", proposal
+    intent, reason = interpret(text, message, number)
+    if intent is not None:
+        proposal["signal"] = reason
+        return intent, proposal
     if re.search(SHIP, text):
         if (
             re.search(BLOCK, text)
@@ -179,13 +152,13 @@ def decide(message, number, baseline=False):
                 r"\b(?:unless|later|after|before|maybe|tomorrow|غير|قبل|بعد|بس لو|شرط|بدري|بعدين|تاخر|تأخر)\b",
                 text,
             )
-            or re.search(r"[?؟]", message)
+            or re.search(r"[?؟？❓❔]", message)
             or re.search(
                 r"\b(?:when|where|has|did|if|tomorrow|وين|متي|هل|بكره|بكرا|لو|بعدين|المبلغ)\b",
                 text,
             )
         ):
-            return ("status" if best == "status" else "clarify"), proposal
+            return "clarify", proposal
         if re.search(r"\b(?:to|الي|لـ|عنوان|لعنوان|location|address)\b", text):
             return "address", proposal
         if shipment_request(text, number):
