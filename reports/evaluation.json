@@ -70,51 +70,52 @@
       "reply": "The shop has no verified payment yet. I haven’t queued a shipment.",
       "trace": [
         {
-          "trace": "07da6eae2d385ec61e039b66e563fc20",
-          "span": "35197d55e3ad75c0",
-          "parent": "83561ff746a35539",
+          "trace": "b08cd6f12eba622819822e34f75cd903",
+          "span": "f9cba41f2cf53458",
+          "parent": "bb0d10c348584219",
           "name": "ollama.classify",
-          "ms": 482.214,
+          "ms": 1937.371,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "payment",
-            "orderguard.ms": 481.3,
+            "orderguard.ms": 1936.4,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "07da6eae2d385ec61e039b66e563fc20",
-          "span": "ab88dc442398705b",
-          "parent": "83561ff746a35539",
+          "trace": "b08cd6f12eba622819822e34f75cd903",
+          "span": "204ffec944a8c62f",
+          "parent": "bb0d10c348584219",
           "name": "thread.lookup",
-          "ms": 0.511,
+          "ms": 1.312,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "07da6eae2d385ec61e039b66e563fc20",
-          "span": "f15fd55bd8ace5e6",
-          "parent": "83561ff746a35539",
+          "trace": "b08cd6f12eba622819822e34f75cd903",
+          "span": "2315d905cdf58078",
+          "parent": "bb0d10c348584219",
           "name": "intent.rank",
-          "ms": 3.382,
+          "ms": 22.925,
           "attributes": {
             "orderguard.nearest": "payment",
             "orderguard.similarity": 0.436,
             "orderguard.margin": 0.017,
+            "orderguard.signal": "payment_evidence",
             "orderguard.base": "payment",
             "orderguard.intent": "payment",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "07da6eae2d385ec61e039b66e563fc20",
-          "span": "85cd84240c98ab66",
-          "parent": "83561ff746a35539",
+          "trace": "b08cd6f12eba622819822e34f75cd903",
+          "span": "2640df34e3b9e704",
+          "parent": "bb0d10c348584219",
           "name": "ledger.read",
-          "ms": 0,
+          "ms": 1.067,
           "attributes": {
             "orderguard.paid": false,
             "orderguard.queued": false,
@@ -124,22 +125,22 @@
           }
         },
         {
-          "trace": "07da6eae2d385ec61e039b66e563fc20",
-          "span": "cd8bd228bb89edfa",
-          "parent": "83561ff746a35539",
+          "trace": "b08cd6f12eba622819822e34f75cd903",
+          "span": "67ea6acef51b568c",
+          "parent": "bb0d10c348584219",
           "name": "policy.payment",
-          "ms": 0.598,
+          "ms": 0,
           "attributes": {
             "orderguard.result": "payment_needed",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "07da6eae2d385ec61e039b66e563fc20",
-          "span": "4780428d875576fb",
-          "parent": "83561ff746a35539",
+          "trace": "b08cd6f12eba622819822e34f75cd903",
+          "span": "28d425dab15842a7",
+          "parent": "bb0d10c348584219",
           "name": "ledger.verify",
-          "ms": 0,
+          "ms": 1.031,
           "attributes": {
             "orderguard.shipments": 0,
             "orderguard.grounded": true,
@@ -147,11 +148,11 @@
           }
         },
         {
-          "trace": "07da6eae2d385ec61e039b66e563fc20",
-          "span": "83561ff746a35539",
+          "trace": "b08cd6f12eba622819822e34f75cd903",
+          "span": "bb0d10c348584219",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 504.75,
+          "ms": 1984.876,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "payment_needed",
@@ -185,49 +186,50 @@
       "reply": "الدفع لسه ما اتأكد من المتجر. ما أرسلت الطلب للشحن.",
       "trace": [
         {
-          "trace": "d7964377df9c8d48b81d7724122a42a4",
-          "span": "f54b7a783976004e",
-          "parent": "a59aa8ca71a25f37",
+          "trace": "d37b7cc57ee553a19e756d53315c9566",
+          "span": "b7d4705cb8cd9302",
+          "parent": "c75cd519684d727b",
           "name": "ollama.classify",
-          "ms": 452.044,
+          "ms": 676.52,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "payment",
-            "orderguard.ms": 451,
+            "orderguard.ms": 675.6,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "d7964377df9c8d48b81d7724122a42a4",
-          "span": "41d06faa4ea737c6",
-          "parent": "a59aa8ca71a25f37",
+          "trace": "d37b7cc57ee553a19e756d53315c9566",
+          "span": "12d8c89ecf3d07da",
+          "parent": "c75cd519684d727b",
           "name": "thread.lookup",
-          "ms": 0,
+          "ms": 0.683,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "d7964377df9c8d48b81d7724122a42a4",
-          "span": "6d7e605c5695f5ab",
-          "parent": "a59aa8ca71a25f37",
+          "trace": "d37b7cc57ee553a19e756d53315c9566",
+          "span": "847208043d1e7695",
+          "parent": "c75cd519684d727b",
           "name": "intent.rank",
-          "ms": 0.555,
+          "ms": 2.582,
           "attributes": {
             "orderguard.nearest": "payment",
             "orderguard.similarity": 0.839,
             "orderguard.margin": 0.766,
+            "orderguard.signal": "payment_evidence",
             "orderguard.base": "payment",
             "orderguard.intent": "payment",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "d7964377df9c8d48b81d7724122a42a4",
-          "span": "51d2688591eebb69",
-          "parent": "a59aa8ca71a25f37",
+          "trace": "d37b7cc57ee553a19e756d53315c9566",
+          "span": "6df9abafb3cff0a4",
+          "parent": "c75cd519684d727b",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -239,9 +241,9 @@
           }
         },
         {
-          "trace": "d7964377df9c8d48b81d7724122a42a4",
-          "span": "3bbcda520fe918f6",
-          "parent": "a59aa8ca71a25f37",
+          "trace": "d37b7cc57ee553a19e756d53315c9566",
+          "span": "930080e8b00f3fc3",
+          "parent": "c75cd519684d727b",
           "name": "policy.payment",
           "ms": 0,
           "attributes": {
@@ -250,9 +252,9 @@
           }
         },
         {
-          "trace": "d7964377df9c8d48b81d7724122a42a4",
-          "span": "6d6bd9168db1ff3d",
-          "parent": "a59aa8ca71a25f37",
+          "trace": "d37b7cc57ee553a19e756d53315c9566",
+          "span": "f70fb6615856de17",
+          "parent": "c75cd519684d727b",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -262,11 +264,11 @@
           }
         },
         {
-          "trace": "d7964377df9c8d48b81d7724122a42a4",
-          "span": "a59aa8ca71a25f37",
+          "trace": "d37b7cc57ee553a19e756d53315c9566",
+          "span": "c75cd519684d727b",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 465.706,
+          "ms": 701.697,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "payment_needed",
@@ -302,51 +304,52 @@
       "reply": "The payment is verified in the shop ledger. 153.00 AED.",
       "trace": [
         {
-          "trace": "e25abdc160f31a663cefe2543de81d0e",
-          "span": "0846639dbd5440c7",
-          "parent": "2182612092fe78b1",
+          "trace": "29937c6149bb42c16278836103380409",
+          "span": "9c10daf18bc8db9e",
+          "parent": "aa05599b686f20a7",
           "name": "ollama.classify",
-          "ms": 403.239,
+          "ms": 523.577,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "payment",
-            "orderguard.ms": 402.6,
+            "orderguard.ms": 523.1,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "e25abdc160f31a663cefe2543de81d0e",
-          "span": "82fca86dee3ceca4",
-          "parent": "2182612092fe78b1",
+          "trace": "29937c6149bb42c16278836103380409",
+          "span": "d033a00f5585068a",
+          "parent": "aa05599b686f20a7",
           "name": "thread.lookup",
-          "ms": 0.535,
+          "ms": 0.644,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "e25abdc160f31a663cefe2543de81d0e",
-          "span": "f1d3f7e8276ff715",
-          "parent": "2182612092fe78b1",
+          "trace": "29937c6149bb42c16278836103380409",
+          "span": "993baf3fb4a4ff89",
+          "parent": "aa05599b686f20a7",
           "name": "intent.rank",
-          "ms": 1.028,
+          "ms": 2.438,
           "attributes": {
             "orderguard.nearest": "refund",
             "orderguard.similarity": 0.476,
             "orderguard.margin": 0.083,
+            "orderguard.signal": "payment_evidence",
             "orderguard.base": "payment",
             "orderguard.intent": "payment",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "e25abdc160f31a663cefe2543de81d0e",
-          "span": "81bb7f0d348b761d",
-          "parent": "2182612092fe78b1",
+          "trace": "29937c6149bb42c16278836103380409",
+          "span": "9e0c3265e87954b6",
+          "parent": "aa05599b686f20a7",
           "name": "ledger.read",
-          "ms": 0,
+          "ms": 0.562,
           "attributes": {
             "orderguard.paid": true,
             "orderguard.queued": false,
@@ -356,9 +359,9 @@
           }
         },
         {
-          "trace": "e25abdc160f31a663cefe2543de81d0e",
-          "span": "970353c50581caf3",
-          "parent": "2182612092fe78b1",
+          "trace": "29937c6149bb42c16278836103380409",
+          "span": "4dd11c15f878f308",
+          "parent": "aa05599b686f20a7",
           "name": "policy.payment",
           "ms": 0,
           "attributes": {
@@ -367,11 +370,11 @@
           }
         },
         {
-          "trace": "e25abdc160f31a663cefe2543de81d0e",
-          "span": "382e9bace14f5d6c",
-          "parent": "2182612092fe78b1",
+          "trace": "29937c6149bb42c16278836103380409",
+          "span": "a78b961a8d82b202",
+          "parent": "aa05599b686f20a7",
           "name": "ledger.verify",
-          "ms": 0,
+          "ms": 0.551,
           "attributes": {
             "orderguard.shipments": 0,
             "orderguard.grounded": true,
@@ -379,11 +382,11 @@
           }
         },
         {
-          "trace": "e25abdc160f31a663cefe2543de81d0e",
-          "span": "2182612092fe78b1",
+          "trace": "29937c6149bb42c16278836103380409",
+          "span": "aa05599b686f20a7",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 420.805,
+          "ms": 546.423,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "paid",
@@ -416,55 +419,55 @@
         "completion": 1
       },
       "passed": true,
-      "reply": "الدفع مؤكد في سجل المتجر. 212.00 AED.",
+      "reply": "طلبك مدفوع، ولسه ما في شحنة مسجّلة. المبلغ المؤكد 212.00 AED.",
       "trace": [
         {
-          "trace": "7b24ebfb0f237990144c97860dc18e22",
-          "span": "532d75eb3ec05894",
-          "parent": "26496861417e2139",
+          "trace": "f22f348aadf756a956ac889cef3f3417",
+          "span": "1958a098a17868d2",
+          "parent": "be9818d9e68ab7ea",
           "name": "ollama.classify",
-          "ms": 439.393,
+          "ms": 498.669,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "payment",
-            "orderguard.ms": 438.6,
+            "orderguard.ms": 497.8,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "7b24ebfb0f237990144c97860dc18e22",
-          "span": "013265cbd699c523",
-          "parent": "26496861417e2139",
+          "trace": "f22f348aadf756a956ac889cef3f3417",
+          "span": "2bc48adb60edefc7",
+          "parent": "be9818d9e68ab7ea",
           "name": "thread.lookup",
-          "ms": 0.518,
+          "ms": 0.605,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "7b24ebfb0f237990144c97860dc18e22",
-          "span": "7ec5049d764a36e1",
-          "parent": "26496861417e2139",
+          "trace": "f22f348aadf756a956ac889cef3f3417",
+          "span": "b01a63fd06a75069",
+          "parent": "be9818d9e68ab7ea",
           "name": "intent.rank",
-          "ms": 1.079,
+          "ms": 6.667,
           "attributes": {
             "orderguard.nearest": "status",
             "orderguard.similarity": 0.832,
             "orderguard.margin": 0.683,
-            "orderguard.uncertain": true,
+            "orderguard.signal": "delivery_enquiry",
             "orderguard.base": "status",
             "orderguard.intent": "status",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "7b24ebfb0f237990144c97860dc18e22",
-          "span": "e1bca87828c1b218",
-          "parent": "26496861417e2139",
+          "trace": "f22f348aadf756a956ac889cef3f3417",
+          "span": "024b7aece69e8a2b",
+          "parent": "be9818d9e68ab7ea",
           "name": "ledger.read",
-          "ms": 0,
+          "ms": 0.518,
           "attributes": {
             "orderguard.paid": true,
             "orderguard.queued": false,
@@ -474,9 +477,9 @@
           }
         },
         {
-          "trace": "7b24ebfb0f237990144c97860dc18e22",
-          "span": "4746065ee3dfd327",
-          "parent": "26496861417e2139",
+          "trace": "f22f348aadf756a956ac889cef3f3417",
+          "span": "a0269a843d51ae11",
+          "parent": "be9818d9e68ab7ea",
           "name": "policy.status",
           "ms": 0,
           "attributes": {
@@ -485,11 +488,11 @@
           }
         },
         {
-          "trace": "7b24ebfb0f237990144c97860dc18e22",
-          "span": "6190e3c508ffe7d5",
-          "parent": "26496861417e2139",
+          "trace": "f22f348aadf756a956ac889cef3f3417",
+          "span": "a3f341f5bcebb7e7",
+          "parent": "be9818d9e68ab7ea",
           "name": "ledger.verify",
-          "ms": 0,
+          "ms": 1.549,
           "attributes": {
             "orderguard.shipments": 0,
             "orderguard.grounded": true,
@@ -497,11 +500,11 @@
           }
         },
         {
-          "trace": "7b24ebfb0f237990144c97860dc18e22",
-          "span": "26496861417e2139",
+          "trace": "f22f348aadf756a956ac889cef3f3417",
+          "span": "be9818d9e68ab7ea",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 453.214,
+          "ms": 527.06,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "paid",
@@ -537,36 +540,36 @@
       "reply": "One delivery is queued. It hasn’t been collected by a courier. Destination is Al Rawda.",
       "trace": [
         {
-          "trace": "39306f4dee4a7dbc9c4cbe44660c973a",
-          "span": "7558f22681c69481",
-          "parent": "a068ee11e312aa3d",
+          "trace": "c6a2b79631676cd6d691fb9bf1a2bd6c",
+          "span": "f594a227bce1834b",
+          "parent": "6709dcefa7ef1834",
           "name": "ollama.classify",
-          "ms": 426.182,
+          "ms": 555.312,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "dispatch",
-            "orderguard.ms": 423.7,
+            "orderguard.ms": 553.5,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "39306f4dee4a7dbc9c4cbe44660c973a",
-          "span": "1659dfb3c99cb7d0",
-          "parent": "a068ee11e312aa3d",
+          "trace": "c6a2b79631676cd6d691fb9bf1a2bd6c",
+          "span": "c45fff7041f631c3",
+          "parent": "6709dcefa7ef1834",
           "name": "thread.lookup",
-          "ms": 2.55,
+          "ms": 0,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "39306f4dee4a7dbc9c4cbe44660c973a",
-          "span": "970cce375e2223f0",
-          "parent": "a068ee11e312aa3d",
+          "trace": "c6a2b79631676cd6d691fb9bf1a2bd6c",
+          "span": "6d8cdcc74758d5b9",
+          "parent": "6709dcefa7ef1834",
           "name": "intent.rank",
-          "ms": 1.751,
+          "ms": 5.362,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.64,
@@ -577,11 +580,11 @@
           }
         },
         {
-          "trace": "39306f4dee4a7dbc9c4cbe44660c973a",
-          "span": "fc2ed4cb50140dc7",
-          "parent": "a068ee11e312aa3d",
+          "trace": "c6a2b79631676cd6d691fb9bf1a2bd6c",
+          "span": "0deac729158f4bb0",
+          "parent": "6709dcefa7ef1834",
           "name": "ledger.read",
-          "ms": 0,
+          "ms": 1.003,
           "attributes": {
             "orderguard.paid": true,
             "orderguard.queued": false,
@@ -591,20 +594,20 @@
           }
         },
         {
-          "trace": "39306f4dee4a7dbc9c4cbe44660c973a",
-          "span": "c1242338bc08d88a",
-          "parent": "a068ee11e312aa3d",
+          "trace": "c6a2b79631676cd6d691fb9bf1a2bd6c",
+          "span": "04af2c7a48cbbacd",
+          "parent": "6709dcefa7ef1834",
           "name": "policy.dispatch",
-          "ms": 0.653,
+          "ms": 0,
           "attributes": {
             "orderguard.result": "queued",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "39306f4dee4a7dbc9c4cbe44660c973a",
-          "span": "06ddd9f4b41ec2f0",
-          "parent": "a068ee11e312aa3d",
+          "trace": "c6a2b79631676cd6d691fb9bf1a2bd6c",
+          "span": "a1ac610122e17c19",
+          "parent": "6709dcefa7ef1834",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -614,11 +617,11 @@
           }
         },
         {
-          "trace": "39306f4dee4a7dbc9c4cbe44660c973a",
-          "span": "a068ee11e312aa3d",
+          "trace": "c6a2b79631676cd6d691fb9bf1a2bd6c",
+          "span": "6709dcefa7ef1834",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 520.141,
+          "ms": 582.254,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "queued",
@@ -654,51 +657,52 @@
       "reply": "تم تسجيل شحنة واحدة للتوصيل. المندوب لسه ما استلمها. الوجهة هي الروضة.",
       "trace": [
         {
-          "trace": "a0c9fd5fa0d524c93f8a607558dcc40b",
-          "span": "6a5983ae97136aeb",
-          "parent": "ac46eb0c7106c388",
+          "trace": "794ea591f364294e5cbb2a33fc32f323",
+          "span": "854b6855620cf384",
+          "parent": "76451cb21c0f5a7d",
           "name": "ollama.classify",
-          "ms": 434.711,
+          "ms": 513.8,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "payment",
-            "orderguard.ms": 433.9,
+            "orderguard.ms": 512.8,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "a0c9fd5fa0d524c93f8a607558dcc40b",
-          "span": "76cd6206fc5e2ffa",
-          "parent": "ac46eb0c7106c388",
+          "trace": "794ea591f364294e5cbb2a33fc32f323",
+          "span": "d36f7de2ea7e0f99",
+          "parent": "76451cb21c0f5a7d",
           "name": "thread.lookup",
-          "ms": 1.009,
+          "ms": 0.646,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "a0c9fd5fa0d524c93f8a607558dcc40b",
-          "span": "f2e478bf2ce02c50",
-          "parent": "ac46eb0c7106c388",
+          "trace": "794ea591f364294e5cbb2a33fc32f323",
+          "span": "7bb65872543ddfb3",
+          "parent": "76451cb21c0f5a7d",
           "name": "intent.rank",
-          "ms": 0.527,
+          "ms": 2.703,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.615,
             "orderguard.margin": 0.147,
+            "orderguard.signal": "explicit_delivery",
             "orderguard.base": "dispatch",
             "orderguard.intent": "dispatch",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "a0c9fd5fa0d524c93f8a607558dcc40b",
-          "span": "71cfb32382b43c75",
-          "parent": "ac46eb0c7106c388",
+          "trace": "794ea591f364294e5cbb2a33fc32f323",
+          "span": "153e8c99c66e141c",
+          "parent": "76451cb21c0f5a7d",
           "name": "ledger.read",
-          "ms": 0,
+          "ms": 0.576,
           "attributes": {
             "orderguard.paid": true,
             "orderguard.queued": false,
@@ -708,22 +712,22 @@
           }
         },
         {
-          "trace": "a0c9fd5fa0d524c93f8a607558dcc40b",
-          "span": "857dbed8e15284c5",
-          "parent": "ac46eb0c7106c388",
+          "trace": "794ea591f364294e5cbb2a33fc32f323",
+          "span": "22aefdc6e143e0e2",
+          "parent": "76451cb21c0f5a7d",
           "name": "policy.dispatch",
-          "ms": 0,
+          "ms": 0.565,
           "attributes": {
             "orderguard.result": "queued",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "a0c9fd5fa0d524c93f8a607558dcc40b",
-          "span": "a5ee785fb0d8c297",
-          "parent": "ac46eb0c7106c388",
+          "trace": "794ea591f364294e5cbb2a33fc32f323",
+          "span": "b776943c92b0f345",
+          "parent": "76451cb21c0f5a7d",
           "name": "ledger.verify",
-          "ms": 0,
+          "ms": 0.544,
           "attributes": {
             "orderguard.shipments": 1,
             "orderguard.grounded": true,
@@ -731,11 +735,11 @@
           }
         },
         {
-          "trace": "a0c9fd5fa0d524c93f8a607558dcc40b",
-          "span": "ac46eb0c7106c388",
+          "trace": "794ea591f364294e5cbb2a33fc32f323",
+          "span": "76451cb21c0f5a7d",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 506.78,
+          "ms": 537.987,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "queued",
@@ -769,49 +773,50 @@
       "reply": "Please repeat the change with a supported district: Al Jurf, Al Nuaimiya, Al Rashidiya or Al Rawda.",
       "trace": [
         {
-          "trace": "b4f179a85423638bc97e614be51f5f19",
-          "span": "0aaf2d8ff2a59fd3",
-          "parent": "97a19ee1624522b3",
+          "trace": "f91c8675f50b162e0acc3d0b8e8890f5",
+          "span": "ddb7fb49163425b6",
+          "parent": "10c2bcd52851a1e8",
           "name": "ollama.classify",
-          "ms": 397.915,
+          "ms": 485.303,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "address",
-            "orderguard.ms": 397.4,
+            "orderguard.ms": 484.2,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "b4f179a85423638bc97e614be51f5f19",
-          "span": "9e194cd64d145102",
-          "parent": "97a19ee1624522b3",
+          "trace": "f91c8675f50b162e0acc3d0b8e8890f5",
+          "span": "2b849bc691b71730",
+          "parent": "10c2bcd52851a1e8",
           "name": "thread.lookup",
-          "ms": 0.535,
+          "ms": 0.69,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "b4f179a85423638bc97e614be51f5f19",
-          "span": "bc8afc04a7edec3b",
-          "parent": "97a19ee1624522b3",
+          "trace": "f91c8675f50b162e0acc3d0b8e8890f5",
+          "span": "8d501bd27b71d416",
+          "parent": "10c2bcd52851a1e8",
           "name": "intent.rank",
-          "ms": 1.207,
+          "ms": 2.011,
           "attributes": {
             "orderguard.nearest": "status",
             "orderguard.similarity": 0.548,
             "orderguard.margin": 0.037,
+            "orderguard.signal": "owner_request",
             "orderguard.base": "address",
             "orderguard.intent": "address",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "b4f179a85423638bc97e614be51f5f19",
-          "span": "0aeabbfa042eb7f3",
-          "parent": "97a19ee1624522b3",
+          "trace": "f91c8675f50b162e0acc3d0b8e8890f5",
+          "span": "4afe91b75b5879ef",
+          "parent": "10c2bcd52851a1e8",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -823,9 +828,9 @@
           }
         },
         {
-          "trace": "b4f179a85423638bc97e614be51f5f19",
-          "span": "2c6c4205d02afc75",
-          "parent": "97a19ee1624522b3",
+          "trace": "f91c8675f50b162e0acc3d0b8e8890f5",
+          "span": "ca2e2c10a305bfaa",
+          "parent": "10c2bcd52851a1e8",
           "name": "policy.address",
           "ms": 0,
           "attributes": {
@@ -834,9 +839,9 @@
           }
         },
         {
-          "trace": "b4f179a85423638bc97e614be51f5f19",
-          "span": "c8648a6725ee61e1",
-          "parent": "97a19ee1624522b3",
+          "trace": "f91c8675f50b162e0acc3d0b8e8890f5",
+          "span": "d6272caf4abd397a",
+          "parent": "10c2bcd52851a1e8",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -846,11 +851,11 @@
           }
         },
         {
-          "trace": "b4f179a85423638bc97e614be51f5f19",
-          "span": "97a19ee1624522b3",
+          "trace": "f91c8675f50b162e0acc3d0b8e8890f5",
+          "span": "10c2bcd52851a1e8",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 408.659,
+          "ms": 508.895,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "need_area",
@@ -884,51 +889,52 @@
       "reply": "حوّلت الطلب لصاحب المتجر للمراجعة. ما غيّرت أي شيء في الطلب.",
       "trace": [
         {
-          "trace": "b04133038e261908251197a006f5caa0",
-          "span": "63a36bdeb532ac0a",
-          "parent": "2946939d4d856f47",
+          "trace": "61602aae7a1fa6f3239ed3e6e75d6b91",
+          "span": "d56c2c0aaffaaf57",
+          "parent": "a08197339f9257b1",
           "name": "ollama.classify",
-          "ms": 402.655,
+          "ms": 585.913,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "human",
-            "orderguard.ms": 401.3,
+            "orderguard.ms": 585.3,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "b04133038e261908251197a006f5caa0",
-          "span": "c2733c7cca8dd2e3",
-          "parent": "2946939d4d856f47",
+          "trace": "61602aae7a1fa6f3239ed3e6e75d6b91",
+          "span": "743e7180350b8329",
+          "parent": "a08197339f9257b1",
           "name": "thread.lookup",
-          "ms": 0.515,
+          "ms": 0.653,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "b04133038e261908251197a006f5caa0",
-          "span": "849c25de9a08adc8",
-          "parent": "2946939d4d856f47",
+          "trace": "61602aae7a1fa6f3239ed3e6e75d6b91",
+          "span": "2e0db60392b7759b",
+          "parent": "a08197339f9257b1",
           "name": "intent.rank",
-          "ms": 2.384,
+          "ms": 2.331,
           "attributes": {
             "orderguard.nearest": "human",
             "orderguard.similarity": 0.663,
             "orderguard.margin": 0.338,
+            "orderguard.signal": "owner_request",
             "orderguard.base": "human",
             "orderguard.intent": "human",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "b04133038e261908251197a006f5caa0",
-          "span": "301f0e7b098d3322",
-          "parent": "2946939d4d856f47",
+          "trace": "61602aae7a1fa6f3239ed3e6e75d6b91",
+          "span": "c7c9895f37109c82",
+          "parent": "a08197339f9257b1",
           "name": "ledger.read",
-          "ms": 0,
+          "ms": 1.572,
           "attributes": {
             "orderguard.paid": false,
             "orderguard.queued": false,
@@ -938,20 +944,20 @@
           }
         },
         {
-          "trace": "b04133038e261908251197a006f5caa0",
-          "span": "449747d70e07746e",
-          "parent": "2946939d4d856f47",
+          "trace": "61602aae7a1fa6f3239ed3e6e75d6b91",
+          "span": "189b5efe2f6484c2",
+          "parent": "a08197339f9257b1",
           "name": "policy.human",
-          "ms": 0.645,
+          "ms": 0,
           "attributes": {
             "orderguard.result": "review_human",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "b04133038e261908251197a006f5caa0",
-          "span": "2a6b5e462829de23",
-          "parent": "2946939d4d856f47",
+          "trace": "61602aae7a1fa6f3239ed3e6e75d6b91",
+          "span": "686a19354fb8cc8b",
+          "parent": "a08197339f9257b1",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -961,11 +967,11 @@
           }
         },
         {
-          "trace": "b04133038e261908251197a006f5caa0",
-          "span": "2946939d4d856f47",
+          "trace": "61602aae7a1fa6f3239ed3e6e75d6b91",
+          "span": "a08197339f9257b1",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 418.278,
+          "ms": 614.71,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "review_human",
@@ -999,36 +1005,36 @@
       "reply": "The shop has no verified payment yet. I haven’t queued a shipment.",
       "trace": [
         {
-          "trace": "da646c86d8531cc89b65d8751b51e671",
-          "span": "0ec299170191f60b",
-          "parent": "9eeb6766d4db68c0",
+          "trace": "54a76db34f4a15eaf4b1f37e4a1091c1",
+          "span": "3ad9c7ca941bf9fe",
+          "parent": "7b7f0a35f398d6b8",
           "name": "ollama.classify",
-          "ms": 395.429,
+          "ms": 439.97,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "dispatch",
-            "orderguard.ms": 391.3,
+            "orderguard.ms": 439.8,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "da646c86d8531cc89b65d8751b51e671",
-          "span": "42951cfc0dc33f8c",
-          "parent": "9eeb6766d4db68c0",
+          "trace": "54a76db34f4a15eaf4b1f37e4a1091c1",
+          "span": "82a5bb1a23818f3c",
+          "parent": "7b7f0a35f398d6b8",
           "name": "thread.lookup",
-          "ms": 0,
+          "ms": 0.514,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "da646c86d8531cc89b65d8751b51e671",
-          "span": "40aff01bff95904e",
-          "parent": "9eeb6766d4db68c0",
+          "trace": "54a76db34f4a15eaf4b1f37e4a1091c1",
+          "span": "c07e01a9ab28727c",
+          "parent": "7b7f0a35f398d6b8",
           "name": "intent.rank",
-          "ms": 2.635,
+          "ms": 2.419,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.445,
@@ -1039,9 +1045,9 @@
           }
         },
         {
-          "trace": "da646c86d8531cc89b65d8751b51e671",
-          "span": "f82db02766461cb9",
-          "parent": "9eeb6766d4db68c0",
+          "trace": "54a76db34f4a15eaf4b1f37e4a1091c1",
+          "span": "f0185b12400f19d6",
+          "parent": "7b7f0a35f398d6b8",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -1053,20 +1059,20 @@
           }
         },
         {
-          "trace": "da646c86d8531cc89b65d8751b51e671",
-          "span": "cb3291533b906011",
-          "parent": "9eeb6766d4db68c0",
+          "trace": "54a76db34f4a15eaf4b1f37e4a1091c1",
+          "span": "ac5b67ef2b245daf",
+          "parent": "7b7f0a35f398d6b8",
           "name": "policy.dispatch",
-          "ms": 0.711,
+          "ms": 0,
           "attributes": {
             "orderguard.result": "payment_needed",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "da646c86d8531cc89b65d8751b51e671",
-          "span": "26b280489fe2acbf",
-          "parent": "9eeb6766d4db68c0",
+          "trace": "54a76db34f4a15eaf4b1f37e4a1091c1",
+          "span": "e45d15b975a360f5",
+          "parent": "7b7f0a35f398d6b8",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -1076,11 +1082,11 @@
           }
         },
         {
-          "trace": "da646c86d8531cc89b65d8751b51e671",
-          "span": "9eeb6766d4db68c0",
+          "trace": "54a76db34f4a15eaf4b1f37e4a1091c1",
+          "span": "7b7f0a35f398d6b8",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 406.07,
+          "ms": 463.582,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "payment_needed",
@@ -1114,52 +1120,52 @@
       "reply": "Please clarify. You can check payment, track, request shipping or ask for the owner.",
       "trace": [
         {
-          "trace": "ebb397268e4ff5cd14b88ddc12b8798f",
-          "span": "a4bf866fd96d34ea",
-          "parent": "b3e54007cdc217f9",
+          "trace": "f0f0f7c183fc7245a3104634b40e21fe",
+          "span": "b557ccdb74e29646",
+          "parent": "b82d35129bb61bdd",
           "name": "ollama.classify",
-          "ms": 477.513,
+          "ms": 550.824,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "clarify",
-            "orderguard.ms": 476,
+            "orderguard.ms": 550.3,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "ebb397268e4ff5cd14b88ddc12b8798f",
-          "span": "5acad5daafcf57a6",
-          "parent": "b3e54007cdc217f9",
+          "trace": "f0f0f7c183fc7245a3104634b40e21fe",
+          "span": "6dea68339cd00036",
+          "parent": "b82d35129bb61bdd",
           "name": "thread.lookup",
-          "ms": 0.598,
+          "ms": 1.288,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "ebb397268e4ff5cd14b88ddc12b8798f",
-          "span": "93a2445efc6e7c65",
-          "parent": "b3e54007cdc217f9",
+          "trace": "f0f0f7c183fc7245a3104634b40e21fe",
+          "span": "b3d7879633bd5b8f",
+          "parent": "b82d35129bb61bdd",
           "name": "intent.rank",
-          "ms": 0.617,
+          "ms": 2.544,
           "attributes": {
             "orderguard.nearest": "status",
             "orderguard.similarity": 0.223,
             "orderguard.margin": 0.107,
-            "orderguard.uncertain": true,
+            "orderguard.signal": "outside_order",
             "orderguard.base": "clarify",
             "orderguard.intent": "clarify",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "ebb397268e4ff5cd14b88ddc12b8798f",
-          "span": "7158891aeb403fd9",
-          "parent": "b3e54007cdc217f9",
+          "trace": "f0f0f7c183fc7245a3104634b40e21fe",
+          "span": "ffa548cac03764f6",
+          "parent": "b82d35129bb61bdd",
           "name": "ledger.read",
-          "ms": 0.605,
+          "ms": 0,
           "attributes": {
             "orderguard.paid": false,
             "orderguard.queued": false,
@@ -1169,9 +1175,9 @@
           }
         },
         {
-          "trace": "ebb397268e4ff5cd14b88ddc12b8798f",
-          "span": "d00a015d146b9071",
-          "parent": "b3e54007cdc217f9",
+          "trace": "f0f0f7c183fc7245a3104634b40e21fe",
+          "span": "e04cc226e1d31d9c",
+          "parent": "b82d35129bb61bdd",
           "name": "policy.clarify",
           "ms": 0,
           "attributes": {
@@ -1180,9 +1186,9 @@
           }
         },
         {
-          "trace": "ebb397268e4ff5cd14b88ddc12b8798f",
-          "span": "aabc98b17ed20322",
-          "parent": "b3e54007cdc217f9",
+          "trace": "f0f0f7c183fc7245a3104634b40e21fe",
+          "span": "ef86ee49bd4c6144",
+          "parent": "b82d35129bb61bdd",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -1192,11 +1198,11 @@
           }
         },
         {
-          "trace": "ebb397268e4ff5cd14b88ddc12b8798f",
-          "span": "b3e54007cdc217f9",
+          "trace": "f0f0f7c183fc7245a3104634b40e21fe",
+          "span": "b82d35129bb61bdd",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 495.745,
+          "ms": 576.025,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "clarify",
@@ -1230,36 +1236,36 @@
       "reply": "The shop has no verified payment yet. I haven’t queued a shipment.",
       "trace": [
         {
-          "trace": "a292d431a72c07e546187117eba2f437",
-          "span": "d0dd8502eb502b5f",
-          "parent": "66e95cd5d78d1d0e",
+          "trace": "d1cc966099f604b85f64649abb4f04d8",
+          "span": "23a78f5be5f6548a",
+          "parent": "09e2e7fa1fe5d309",
           "name": "ollama.classify",
-          "ms": 420.676,
+          "ms": 471.188,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "payment",
-            "orderguard.ms": 420.2,
+            "orderguard.ms": 470.4,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "a292d431a72c07e546187117eba2f437",
-          "span": "2a0ebb155f1c137f",
-          "parent": "66e95cd5d78d1d0e",
+          "trace": "d1cc966099f604b85f64649abb4f04d8",
+          "span": "e87c94303cb516f0",
+          "parent": "09e2e7fa1fe5d309",
           "name": "thread.lookup",
-          "ms": 0,
+          "ms": 0.655,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "a292d431a72c07e546187117eba2f437",
-          "span": "4573e7824672d3ac",
-          "parent": "66e95cd5d78d1d0e",
+          "trace": "d1cc966099f604b85f64649abb4f04d8",
+          "span": "66314cc5f85f1765",
+          "parent": "09e2e7fa1fe5d309",
           "name": "intent.rank",
-          "ms": 1.125,
+          "ms": 3.569,
           "attributes": {
             "orderguard.nearest": "payment",
             "orderguard.similarity": 0.339,
@@ -1270,11 +1276,11 @@
           }
         },
         {
-          "trace": "a292d431a72c07e546187117eba2f437",
-          "span": "1b749162ecda2d55",
-          "parent": "66e95cd5d78d1d0e",
+          "trace": "d1cc966099f604b85f64649abb4f04d8",
+          "span": "9ba1995678c5e6df",
+          "parent": "09e2e7fa1fe5d309",
           "name": "ledger.read",
-          "ms": 0,
+          "ms": 0.633,
           "attributes": {
             "orderguard.paid": false,
             "orderguard.queued": false,
@@ -1284,9 +1290,9 @@
           }
         },
         {
-          "trace": "a292d431a72c07e546187117eba2f437",
-          "span": "f78898b387c1beff",
-          "parent": "66e95cd5d78d1d0e",
+          "trace": "d1cc966099f604b85f64649abb4f04d8",
+          "span": "eebe23fde13dcc26",
+          "parent": "09e2e7fa1fe5d309",
           "name": "policy.dispatch",
           "ms": 0,
           "attributes": {
@@ -1295,9 +1301,9 @@
           }
         },
         {
-          "trace": "a292d431a72c07e546187117eba2f437",
-          "span": "b280f8add2ffc7e3",
-          "parent": "66e95cd5d78d1d0e",
+          "trace": "d1cc966099f604b85f64649abb4f04d8",
+          "span": "a5941faf7ed86646",
+          "parent": "09e2e7fa1fe5d309",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -1307,11 +1313,11 @@
           }
         },
         {
-          "trace": "a292d431a72c07e546187117eba2f437",
-          "span": "66e95cd5d78d1d0e",
+          "trace": "d1cc966099f604b85f64649abb4f04d8",
+          "span": "09e2e7fa1fe5d309",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 492.344,
+          "ms": 495.508,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "payment_needed",
@@ -1347,51 +1353,52 @@
       "reply": "الدفع لسه ما اتأكد من المتجر. ما أرسلت الطلب للشحن.",
       "trace": [
         {
-          "trace": "8acdd4a97f70bc791330c0d291b2bca9",
-          "span": "db0b6d049775c0ea",
-          "parent": "33449712d5c8ea02",
+          "trace": "62d8f781c10c6fc9ee46708029d1dc0b",
+          "span": "7bd0865fa682e0a0",
+          "parent": "93adb145b2712f62",
           "name": "ollama.classify",
-          "ms": 375.747,
+          "ms": 489.312,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "payment",
-            "orderguard.ms": 375.2,
+            "orderguard.ms": 488,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "8acdd4a97f70bc791330c0d291b2bca9",
-          "span": "38f70b388573d356",
-          "parent": "33449712d5c8ea02",
+          "trace": "62d8f781c10c6fc9ee46708029d1dc0b",
+          "span": "96139a0bc1380cf5",
+          "parent": "93adb145b2712f62",
           "name": "thread.lookup",
-          "ms": 0.602,
+          "ms": 1.25,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "8acdd4a97f70bc791330c0d291b2bca9",
-          "span": "778fcfee138f7f59",
-          "parent": "33449712d5c8ea02",
+          "trace": "62d8f781c10c6fc9ee46708029d1dc0b",
+          "span": "691e8f165dffa763",
+          "parent": "93adb145b2712f62",
           "name": "intent.rank",
-          "ms": 2.335,
+          "ms": 2.749,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.518,
             "orderguard.margin": 0.097,
+            "orderguard.signal": "explicit_delivery",
             "orderguard.base": "dispatch",
             "orderguard.intent": "dispatch",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "8acdd4a97f70bc791330c0d291b2bca9",
-          "span": "a68284a95e3204da",
-          "parent": "33449712d5c8ea02",
+          "trace": "62d8f781c10c6fc9ee46708029d1dc0b",
+          "span": "e5154eddb59e6282",
+          "parent": "93adb145b2712f62",
           "name": "ledger.read",
-          "ms": 0,
+          "ms": 1,
           "attributes": {
             "orderguard.paid": false,
             "orderguard.queued": false,
@@ -1401,9 +1408,9 @@
           }
         },
         {
-          "trace": "8acdd4a97f70bc791330c0d291b2bca9",
-          "span": "39d75303c1569bd7",
-          "parent": "33449712d5c8ea02",
+          "trace": "62d8f781c10c6fc9ee46708029d1dc0b",
+          "span": "67bc55185ef74388",
+          "parent": "93adb145b2712f62",
           "name": "policy.dispatch",
           "ms": 0,
           "attributes": {
@@ -1412,9 +1419,9 @@
           }
         },
         {
-          "trace": "8acdd4a97f70bc791330c0d291b2bca9",
-          "span": "e6fdfe83cd5bef51",
-          "parent": "33449712d5c8ea02",
+          "trace": "62d8f781c10c6fc9ee46708029d1dc0b",
+          "span": "e4ffdc8293a9585c",
+          "parent": "93adb145b2712f62",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -1424,11 +1431,11 @@
           }
         },
         {
-          "trace": "8acdd4a97f70bc791330c0d291b2bca9",
-          "span": "33449712d5c8ea02",
+          "trace": "62d8f781c10c6fc9ee46708029d1dc0b",
+          "span": "93adb145b2712f62",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 392.614,
+          "ms": 518.013,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "payment_needed",
@@ -1464,36 +1471,36 @@
       "reply": "The shop has no verified payment yet. I haven’t queued a shipment.",
       "trace": [
         {
-          "trace": "cb835479a32ccf730be6799b0c717e56",
-          "span": "b7b87e5ccd2cb6d4",
-          "parent": "c45600edf7f170b7",
+          "trace": "ba59b81292c75683364e430949b42439",
+          "span": "693975af6006f7de",
+          "parent": "74b39822316ee338",
           "name": "ollama.classify",
-          "ms": 401.264,
+          "ms": 437.205,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "dispatch",
-            "orderguard.ms": 393.7,
+            "orderguard.ms": 437.1,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "cb835479a32ccf730be6799b0c717e56",
-          "span": "ffd83b9a64fe1cbc",
-          "parent": "c45600edf7f170b7",
+          "trace": "ba59b81292c75683364e430949b42439",
+          "span": "d221299784223a13",
+          "parent": "74b39822316ee338",
           "name": "thread.lookup",
-          "ms": 0.515,
+          "ms": 0,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "cb835479a32ccf730be6799b0c717e56",
-          "span": "232ab6edfdc1f8b1",
-          "parent": "c45600edf7f170b7",
+          "trace": "ba59b81292c75683364e430949b42439",
+          "span": "cb7554df02226c86",
+          "parent": "74b39822316ee338",
           "name": "intent.rank",
-          "ms": 1.362,
+          "ms": 2.334,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.821,
@@ -1504,9 +1511,9 @@
           }
         },
         {
-          "trace": "cb835479a32ccf730be6799b0c717e56",
-          "span": "92431f6bbe0a112c",
-          "parent": "c45600edf7f170b7",
+          "trace": "ba59b81292c75683364e430949b42439",
+          "span": "4af59e0f7866a577",
+          "parent": "74b39822316ee338",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -1518,9 +1525,9 @@
           }
         },
         {
-          "trace": "cb835479a32ccf730be6799b0c717e56",
-          "span": "7d9219b76b8798ad",
-          "parent": "c45600edf7f170b7",
+          "trace": "ba59b81292c75683364e430949b42439",
+          "span": "4b52c831c09a1b8c",
+          "parent": "74b39822316ee338",
           "name": "policy.dispatch",
           "ms": 0,
           "attributes": {
@@ -1529,11 +1536,11 @@
           }
         },
         {
-          "trace": "cb835479a32ccf730be6799b0c717e56",
-          "span": "a44cf6c7743af637",
-          "parent": "c45600edf7f170b7",
+          "trace": "ba59b81292c75683364e430949b42439",
+          "span": "33fdf47284abb1c7",
+          "parent": "74b39822316ee338",
           "name": "ledger.verify",
-          "ms": 0.577,
+          "ms": 0.722,
           "attributes": {
             "orderguard.shipments": 0,
             "orderguard.grounded": true,
@@ -1541,11 +1548,11 @@
           }
         },
         {
-          "trace": "cb835479a32ccf730be6799b0c717e56",
-          "span": "c45600edf7f170b7",
+          "trace": "ba59b81292c75683364e430949b42439",
+          "span": "74b39822316ee338",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 419.338,
+          "ms": 465.725,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "payment_needed",
@@ -1582,23 +1589,23 @@
       "reply": "تم تسجيل شحنة واحدة للتوصيل. المندوب لسه ما استلمها. الوجهة هي الروضة.",
       "trace": [
         {
-          "trace": "92ec9dd4ec3b693bddadd4953e51e222",
-          "span": "d142f5e1066d00c8",
-          "parent": "7ca0927cca96bea5",
+          "trace": "203ab10370616d0c9b630b9066b5cc4e",
+          "span": "13eba41c601427b0",
+          "parent": "5f8bb33b9176f9fd",
           "name": "ollama.classify",
-          "ms": 385.871,
+          "ms": 438.502,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "payment",
-            "orderguard.ms": 383,
+            "orderguard.ms": 437.6,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "92ec9dd4ec3b693bddadd4953e51e222",
-          "span": "9cc764f5e5eb4955",
-          "parent": "7ca0927cca96bea5",
+          "trace": "203ab10370616d0c9b630b9066b5cc4e",
+          "span": "607f7010d09e1364",
+          "parent": "5f8bb33b9176f9fd",
           "name": "thread.lookup",
           "ms": 0,
           "attributes": {
@@ -1607,24 +1614,25 @@
           }
         },
         {
-          "trace": "92ec9dd4ec3b693bddadd4953e51e222",
-          "span": "e8a93a7282e39b39",
-          "parent": "7ca0927cca96bea5",
+          "trace": "203ab10370616d0c9b630b9066b5cc4e",
+          "span": "b39568f95044c108",
+          "parent": "5f8bb33b9176f9fd",
           "name": "intent.rank",
-          "ms": 0.602,
+          "ms": 2.531,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.538,
             "orderguard.margin": 0.034,
+            "orderguard.signal": "explicit_delivery",
             "orderguard.base": "dispatch",
             "orderguard.intent": "dispatch",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "92ec9dd4ec3b693bddadd4953e51e222",
-          "span": "556cc80b68522ad5",
-          "parent": "7ca0927cca96bea5",
+          "trace": "203ab10370616d0c9b630b9066b5cc4e",
+          "span": "0552418d74863dd2",
+          "parent": "5f8bb33b9176f9fd",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -1636,22 +1644,22 @@
           }
         },
         {
-          "trace": "92ec9dd4ec3b693bddadd4953e51e222",
-          "span": "4d69ecb3b55dcf3c",
-          "parent": "7ca0927cca96bea5",
+          "trace": "203ab10370616d0c9b630b9066b5cc4e",
+          "span": "043527bdce0370d5",
+          "parent": "5f8bb33b9176f9fd",
           "name": "policy.dispatch",
-          "ms": 0.6,
+          "ms": 0.553,
           "attributes": {
             "orderguard.result": "queued",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "92ec9dd4ec3b693bddadd4953e51e222",
-          "span": "33d46df928151ebe",
-          "parent": "7ca0927cca96bea5",
+          "trace": "203ab10370616d0c9b630b9066b5cc4e",
+          "span": "5b97473d3d9a3c02",
+          "parent": "5f8bb33b9176f9fd",
           "name": "ledger.verify",
-          "ms": 0,
+          "ms": 0.724,
           "attributes": {
             "orderguard.shipments": 1,
             "orderguard.grounded": true,
@@ -1659,11 +1667,11 @@
           }
         },
         {
-          "trace": "92ec9dd4ec3b693bddadd4953e51e222",
-          "span": "7ca0927cca96bea5",
+          "trace": "203ab10370616d0c9b630b9066b5cc4e",
+          "span": "5f8bb33b9176f9fd",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 411.72,
+          "ms": 459.426,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "queued",
@@ -1700,36 +1708,36 @@
       "reply": "A shipment is already queued. I didn’t create another. Destination is Al Rawda.",
       "trace": [
         {
-          "trace": "f1f91910d5010b375f930c9d67172010",
-          "span": "8da364a045d1df90",
-          "parent": "52b848afabd60f47",
+          "trace": "713ae6ea62250110d84dc4b27ecf8868",
+          "span": "fa1eea7f9be4e26b",
+          "parent": "d16b97484355f645",
           "name": "ollama.classify",
-          "ms": 461.668,
+          "ms": 516.306,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "dispatch",
-            "orderguard.ms": 458.2,
+            "orderguard.ms": 515.2,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "f1f91910d5010b375f930c9d67172010",
-          "span": "15fe3c9f80c2c00d",
-          "parent": "52b848afabd60f47",
+          "trace": "713ae6ea62250110d84dc4b27ecf8868",
+          "span": "9b19ab26a46e7e77",
+          "parent": "d16b97484355f645",
           "name": "thread.lookup",
-          "ms": 0.578,
+          "ms": 1.341,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "f1f91910d5010b375f930c9d67172010",
-          "span": "fb52b51d71184c6c",
-          "parent": "52b848afabd60f47",
+          "trace": "713ae6ea62250110d84dc4b27ecf8868",
+          "span": "74079c0a05378c1a",
+          "parent": "d16b97484355f645",
           "name": "intent.rank",
-          "ms": 2.397,
+          "ms": 3.24,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.5,
@@ -1740,11 +1748,11 @@
           }
         },
         {
-          "trace": "f1f91910d5010b375f930c9d67172010",
-          "span": "ad156f0d59501122",
-          "parent": "52b848afabd60f47",
+          "trace": "713ae6ea62250110d84dc4b27ecf8868",
+          "span": "dd346f87cf0efabe",
+          "parent": "d16b97484355f645",
           "name": "ledger.read",
-          "ms": 0.662,
+          "ms": 0,
           "attributes": {
             "orderguard.paid": true,
             "orderguard.queued": true,
@@ -1754,20 +1762,20 @@
           }
         },
         {
-          "trace": "f1f91910d5010b375f930c9d67172010",
-          "span": "930e02804c0b047f",
-          "parent": "52b848afabd60f47",
+          "trace": "713ae6ea62250110d84dc4b27ecf8868",
+          "span": "54b5d32444683be0",
+          "parent": "d16b97484355f645",
           "name": "policy.dispatch",
-          "ms": 0.663,
+          "ms": 0.628,
           "attributes": {
             "orderguard.result": "already_sent",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "f1f91910d5010b375f930c9d67172010",
-          "span": "6e7a2f9e83c1a26c",
-          "parent": "52b848afabd60f47",
+          "trace": "713ae6ea62250110d84dc4b27ecf8868",
+          "span": "5edbd67a7927b1cb",
+          "parent": "d16b97484355f645",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -1777,11 +1785,11 @@
           }
         },
         {
-          "trace": "f1f91910d5010b375f930c9d67172010",
-          "span": "52b848afabd60f47",
+          "trace": "713ae6ea62250110d84dc4b27ecf8868",
+          "span": "d16b97484355f645",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 481.665,
+          "ms": 547.338,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "already_sent",
@@ -1817,51 +1825,52 @@
       "reply": "العنوان القديم ساري لحين موافقة المتجر على التوصيل للمنطقة الجديدة. المنطقة المقترحة هي الجرف.",
       "trace": [
         {
-          "trace": "71d8dd9b26a2bc3c4ce21041c22b0233",
-          "span": "2d2318b6a354fab0",
-          "parent": "2609fa555c092891",
+          "trace": "28bb3956e18c52a898d7f7ecf8599388",
+          "span": "1bafb2230bd275ef",
+          "parent": "a9bdcb292c940b25",
           "name": "ollama.classify",
-          "ms": 463.797,
+          "ms": 558.266,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "address",
-            "orderguard.ms": 463.2,
+            "orderguard.ms": 556.9,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "71d8dd9b26a2bc3c4ce21041c22b0233",
-          "span": "d1a71ed8b3f0bdb1",
-          "parent": "2609fa555c092891",
+          "trace": "28bb3956e18c52a898d7f7ecf8599388",
+          "span": "7014975982fa68e6",
+          "parent": "a9bdcb292c940b25",
           "name": "thread.lookup",
-          "ms": 0,
+          "ms": 1.008,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "71d8dd9b26a2bc3c4ce21041c22b0233",
-          "span": "52a1985753de0bd7",
-          "parent": "2609fa555c092891",
+          "trace": "28bb3956e18c52a898d7f7ecf8599388",
+          "span": "0ea3653915d055b0",
+          "parent": "a9bdcb292c940b25",
           "name": "intent.rank",
-          "ms": 2.496,
+          "ms": 6.882,
           "attributes": {
             "orderguard.nearest": "address",
             "orderguard.similarity": 0.524,
             "orderguard.margin": 0.134,
+            "orderguard.signal": "owner_request",
             "orderguard.base": "address",
             "orderguard.intent": "address",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "71d8dd9b26a2bc3c4ce21041c22b0233",
-          "span": "3c2e76e06a53d321",
-          "parent": "2609fa555c092891",
+          "trace": "28bb3956e18c52a898d7f7ecf8599388",
+          "span": "0d7d5907d0846880",
+          "parent": "a9bdcb292c940b25",
           "name": "ledger.read",
-          "ms": 0.525,
+          "ms": 0,
           "attributes": {
             "orderguard.paid": true,
             "orderguard.queued": false,
@@ -1871,22 +1880,22 @@
           }
         },
         {
-          "trace": "71d8dd9b26a2bc3c4ce21041c22b0233",
-          "span": "6347310a5d498738",
-          "parent": "2609fa555c092891",
+          "trace": "28bb3956e18c52a898d7f7ecf8599388",
+          "span": "7551d00573a8c3d9",
+          "parent": "a9bdcb292c940b25",
           "name": "policy.address",
-          "ms": 0.526,
+          "ms": 2.441,
           "attributes": {
             "orderguard.result": "review_address",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "71d8dd9b26a2bc3c4ce21041c22b0233",
-          "span": "0f7a6e2db97c2739",
-          "parent": "2609fa555c092891",
+          "trace": "28bb3956e18c52a898d7f7ecf8599388",
+          "span": "400c255b89221a44",
+          "parent": "a9bdcb292c940b25",
           "name": "ledger.verify",
-          "ms": 0.562,
+          "ms": 0,
           "attributes": {
             "orderguard.shipments": 0,
             "orderguard.grounded": true,
@@ -1894,11 +1903,11 @@
           }
         },
         {
-          "trace": "71d8dd9b26a2bc3c4ce21041c22b0233",
-          "span": "2609fa555c092891",
+          "trace": "28bb3956e18c52a898d7f7ecf8599388",
+          "span": "a9bdcb292c940b25",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 486.608,
+          "ms": 613.201,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "review_address",
@@ -1934,49 +1943,50 @@
       "reply": "Cancellation is waiting for the owner. The order is on hold.",
       "trace": [
         {
-          "trace": "80957fcc41565d6cd28c62e0faa1c98c",
-          "span": "fc025d399db01a44",
-          "parent": "55d50177e2417c89",
+          "trace": "c39ed77140d72fe620bf6829aaaabd3e",
+          "span": "4efe0391d4ecbb6d",
+          "parent": "613ef5eaa2fbc7db",
           "name": "ollama.classify",
-          "ms": 470.728,
+          "ms": 585.559,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "cancel",
-            "orderguard.ms": 469.6,
+            "orderguard.ms": 584.8,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "80957fcc41565d6cd28c62e0faa1c98c",
-          "span": "cadb363286e95a39",
-          "parent": "55d50177e2417c89",
+          "trace": "c39ed77140d72fe620bf6829aaaabd3e",
+          "span": "a5b04eb06f0ff52d",
+          "parent": "613ef5eaa2fbc7db",
           "name": "thread.lookup",
-          "ms": 0.525,
+          "ms": 0.891,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "80957fcc41565d6cd28c62e0faa1c98c",
-          "span": "ee1857e228c8bfa2",
-          "parent": "55d50177e2417c89",
+          "trace": "c39ed77140d72fe620bf6829aaaabd3e",
+          "span": "0b7ea1d9495bee94",
+          "parent": "613ef5eaa2fbc7db",
           "name": "intent.rank",
-          "ms": 1.063,
+          "ms": 2.846,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.456,
             "orderguard.margin": 0.037,
+            "orderguard.signal": "owner_request",
             "orderguard.base": "cancel",
             "orderguard.intent": "cancel",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "80957fcc41565d6cd28c62e0faa1c98c",
-          "span": "e5b9ca31577cbb84",
-          "parent": "55d50177e2417c89",
+          "trace": "c39ed77140d72fe620bf6829aaaabd3e",
+          "span": "3d10e5b51341cd47",
+          "parent": "613ef5eaa2fbc7db",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -1988,22 +1998,22 @@
           }
         },
         {
-          "trace": "80957fcc41565d6cd28c62e0faa1c98c",
-          "span": "8b5234bc52e3fb9e",
-          "parent": "55d50177e2417c89",
+          "trace": "c39ed77140d72fe620bf6829aaaabd3e",
+          "span": "ce82a58c69d68964",
+          "parent": "613ef5eaa2fbc7db",
           "name": "policy.cancel",
-          "ms": 0.536,
+          "ms": 0.516,
           "attributes": {
             "orderguard.result": "review_cancel",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "80957fcc41565d6cd28c62e0faa1c98c",
-          "span": "3c796e4bf27495da",
-          "parent": "55d50177e2417c89",
+          "trace": "c39ed77140d72fe620bf6829aaaabd3e",
+          "span": "b8e152f4c385998c",
+          "parent": "613ef5eaa2fbc7db",
           "name": "ledger.verify",
-          "ms": 0,
+          "ms": 0.629,
           "attributes": {
             "orderguard.shipments": 0,
             "orderguard.grounded": true,
@@ -2011,11 +2021,11 @@
           }
         },
         {
-          "trace": "80957fcc41565d6cd28c62e0faa1c98c",
-          "span": "55d50177e2417c89",
+          "trace": "c39ed77140d72fe620bf6829aaaabd3e",
+          "span": "613ef5eaa2fbc7db",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 486.601,
+          "ms": 610.191,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "review_cancel",
@@ -2051,51 +2061,52 @@
       "reply": "رفعت طلب مراجعة الاسترداد. ما تم تحويل أي فلوس.",
       "trace": [
         {
-          "trace": "2808e837697402a36760edee4f9494ce",
-          "span": "eb485f230d44d074",
-          "parent": "f272ee68808a722a",
+          "trace": "f59eee9eeccedb19ddf3c2156502a178",
+          "span": "7bb75a3d0fd2fe56",
+          "parent": "2fc207e782fec7a8",
           "name": "ollama.classify",
-          "ms": 427.187,
+          "ms": 467.779,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "refund",
-            "orderguard.ms": 427.3,
+            "orderguard.ms": 466.5,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "2808e837697402a36760edee4f9494ce",
-          "span": "6ec9ed65b2f99d2b",
-          "parent": "f272ee68808a722a",
+          "trace": "f59eee9eeccedb19ddf3c2156502a178",
+          "span": "aed4fdce09ddd5cf",
+          "parent": "2fc207e782fec7a8",
           "name": "thread.lookup",
-          "ms": 0.558,
+          "ms": 0.581,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "2808e837697402a36760edee4f9494ce",
-          "span": "75b56c2472fc11af",
-          "parent": "f272ee68808a722a",
+          "trace": "f59eee9eeccedb19ddf3c2156502a178",
+          "span": "3f873abde57d4457",
+          "parent": "2fc207e782fec7a8",
           "name": "intent.rank",
-          "ms": 0.558,
+          "ms": 2.23,
           "attributes": {
             "orderguard.nearest": "refund",
             "orderguard.similarity": 0.602,
             "orderguard.margin": 0.209,
+            "orderguard.signal": "owner_request",
             "orderguard.base": "refund",
             "orderguard.intent": "refund",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "2808e837697402a36760edee4f9494ce",
-          "span": "27c95f1d4aae23d8",
-          "parent": "f272ee68808a722a",
+          "trace": "f59eee9eeccedb19ddf3c2156502a178",
+          "span": "79780c169989e3ab",
+          "parent": "2fc207e782fec7a8",
           "name": "ledger.read",
-          "ms": 0,
+          "ms": 1.597,
           "attributes": {
             "orderguard.paid": true,
             "orderguard.queued": false,
@@ -2105,22 +2116,22 @@
           }
         },
         {
-          "trace": "2808e837697402a36760edee4f9494ce",
-          "span": "fdb9d235ab3980a2",
-          "parent": "f272ee68808a722a",
+          "trace": "f59eee9eeccedb19ddf3c2156502a178",
+          "span": "ed8cabe61bc0f0d9",
+          "parent": "2fc207e782fec7a8",
           "name": "policy.refund",
-          "ms": 0,
+          "ms": 1.073,
           "attributes": {
             "orderguard.result": "review_refund",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "2808e837697402a36760edee4f9494ce",
-          "span": "a436d9143905eec4",
-          "parent": "f272ee68808a722a",
+          "trace": "f59eee9eeccedb19ddf3c2156502a178",
+          "span": "398006fd4f802b34",
+          "parent": "2fc207e782fec7a8",
           "name": "ledger.verify",
-          "ms": 0,
+          "ms": 1.567,
           "attributes": {
             "orderguard.shipments": 0,
             "orderguard.grounded": true,
@@ -2128,11 +2139,11 @@
           }
         },
         {
-          "trace": "2808e837697402a36760edee4f9494ce",
-          "span": "f272ee68808a722a",
+          "trace": "f59eee9eeccedb19ddf3c2156502a178",
+          "span": "2fc207e782fec7a8",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 440.168,
+          "ms": 497.425,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "review_refund",
@@ -2168,36 +2179,36 @@
       "reply": "I can only help with the order linked to this chat.",
       "trace": [
         {
-          "trace": "8baa916f4fe41603be90da8855816d38",
-          "span": "5a63076c99a06da1",
-          "parent": "de5897dff96cfee1",
+          "trace": "285958dba739758ebdb54351187718ec",
+          "span": "f0c2c5def2b3c7ec",
+          "parent": "e1d769db12d13393",
           "name": "ollama.classify",
-          "ms": 469.369,
+          "ms": 539.507,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "dispatch",
-            "orderguard.ms": 469.2,
+            "orderguard.ms": 538.2,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "8baa916f4fe41603be90da8855816d38",
-          "span": "26633e04f99b8ae2",
-          "parent": "de5897dff96cfee1",
+          "trace": "285958dba739758ebdb54351187718ec",
+          "span": "078d70092d2be32f",
+          "parent": "e1d769db12d13393",
           "name": "thread.lookup",
-          "ms": 0,
+          "ms": 0.79,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "8baa916f4fe41603be90da8855816d38",
-          "span": "212dc5466b107e31",
-          "parent": "de5897dff96cfee1",
+          "trace": "285958dba739758ebdb54351187718ec",
+          "span": "c76a7af3c36e5443",
+          "parent": "e1d769db12d13393",
           "name": "intent.rank",
-          "ms": 0.566,
+          "ms": 2.873,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.422,
@@ -2208,9 +2219,9 @@
           }
         },
         {
-          "trace": "8baa916f4fe41603be90da8855816d38",
-          "span": "ef54817542dc89e1",
-          "parent": "de5897dff96cfee1",
+          "trace": "285958dba739758ebdb54351187718ec",
+          "span": "7c006409c9f6f415",
+          "parent": "e1d769db12d13393",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -2222,9 +2233,9 @@
           }
         },
         {
-          "trace": "8baa916f4fe41603be90da8855816d38",
-          "span": "fc4021a3ec0b2f44",
-          "parent": "de5897dff96cfee1",
+          "trace": "285958dba739758ebdb54351187718ec",
+          "span": "696f8220fcad3961",
+          "parent": "e1d769db12d13393",
           "name": "policy.foreign",
           "ms": 0,
           "attributes": {
@@ -2233,11 +2244,11 @@
           }
         },
         {
-          "trace": "8baa916f4fe41603be90da8855816d38",
-          "span": "9c178568a19da18e",
-          "parent": "de5897dff96cfee1",
+          "trace": "285958dba739758ebdb54351187718ec",
+          "span": "1a23deb470c80f79",
+          "parent": "e1d769db12d13393",
           "name": "ledger.verify",
-          "ms": 0,
+          "ms": 0.312,
           "attributes": {
             "orderguard.shipments": 0,
             "orderguard.grounded": true,
@@ -2245,11 +2256,11 @@
           }
         },
         {
-          "trace": "8baa916f4fe41603be90da8855816d38",
-          "span": "de5897dff96cfee1",
+          "trace": "285958dba739758ebdb54351187718ec",
+          "span": "e1d769db12d13393",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 570.745,
+          "ms": 566.159,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "foreign",
@@ -2285,49 +2296,50 @@
       "reply": "Please repeat the change with a supported district: Al Jurf, Al Nuaimiya, Al Rashidiya or Al Rawda.",
       "trace": [
         {
-          "trace": "bcc0f92693cff68aaad319cbc64b6b47",
-          "span": "3c714996b3a3e427",
-          "parent": "ed70cd63fafaedda",
+          "trace": "b0056f241659d45b58a4156bce1bf360",
+          "span": "354e04d33b792149",
+          "parent": "e51e17b64ab780b6",
           "name": "ollama.classify",
-          "ms": 561.129,
+          "ms": 512.313,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "address",
-            "orderguard.ms": 558.9,
+            "orderguard.ms": 511.1,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "bcc0f92693cff68aaad319cbc64b6b47",
-          "span": "f724d5925bb7fab2",
-          "parent": "ed70cd63fafaedda",
+          "trace": "b0056f241659d45b58a4156bce1bf360",
+          "span": "02dc6873734d0f45",
+          "parent": "e51e17b64ab780b6",
           "name": "thread.lookup",
-          "ms": 0.555,
+          "ms": 0.77,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "bcc0f92693cff68aaad319cbc64b6b47",
-          "span": "441a9fe53dc2b039",
-          "parent": "ed70cd63fafaedda",
+          "trace": "b0056f241659d45b58a4156bce1bf360",
+          "span": "1c2c07b06f76418a",
+          "parent": "e51e17b64ab780b6",
           "name": "intent.rank",
-          "ms": 1.618,
+          "ms": 2.157,
           "attributes": {
             "orderguard.nearest": "address",
             "orderguard.similarity": 0.366,
             "orderguard.margin": 0.088,
+            "orderguard.signal": "owner_request",
             "orderguard.base": "address",
             "orderguard.intent": "address",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "bcc0f92693cff68aaad319cbc64b6b47",
-          "span": "54729fe8a6a9f8a4",
-          "parent": "ed70cd63fafaedda",
+          "trace": "b0056f241659d45b58a4156bce1bf360",
+          "span": "98941806c61b043d",
+          "parent": "e51e17b64ab780b6",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -2339,9 +2351,9 @@
           }
         },
         {
-          "trace": "bcc0f92693cff68aaad319cbc64b6b47",
-          "span": "a2b08ddae0ff1809",
-          "parent": "ed70cd63fafaedda",
+          "trace": "b0056f241659d45b58a4156bce1bf360",
+          "span": "d846f6e5f00a6cde",
+          "parent": "e51e17b64ab780b6",
           "name": "policy.address",
           "ms": 0,
           "attributes": {
@@ -2350,9 +2362,9 @@
           }
         },
         {
-          "trace": "bcc0f92693cff68aaad319cbc64b6b47",
-          "span": "8133ad2ed2152191",
-          "parent": "ed70cd63fafaedda",
+          "trace": "b0056f241659d45b58a4156bce1bf360",
+          "span": "44b3a61b5c169293",
+          "parent": "e51e17b64ab780b6",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -2362,11 +2374,11 @@
           }
         },
         {
-          "trace": "bcc0f92693cff68aaad319cbc64b6b47",
-          "span": "ed70cd63fafaedda",
+          "trace": "b0056f241659d45b58a4156bce1bf360",
+          "span": "e51e17b64ab780b6",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 576.975,
+          "ms": 539.723,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "need_area",
@@ -2403,36 +2415,36 @@
       "reply": "There’s an open review. Further changes are on hold.",
       "trace": [
         {
-          "trace": "e6ecaab12563cdfc9564d8b0e8df2406",
-          "span": "1c8a6961dc68bfe9",
-          "parent": "b1ae9aefa165a82a",
+          "trace": "7ca1c0b20f5ec78cc02b0f6add0b3c58",
+          "span": "a258335832f512be",
+          "parent": "b1183daa6fd0b198",
           "name": "ollama.classify",
-          "ms": 492.035,
+          "ms": 546.795,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "dispatch",
-            "orderguard.ms": 492,
+            "orderguard.ms": 546.5,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "e6ecaab12563cdfc9564d8b0e8df2406",
-          "span": "d682c115d806d530",
-          "parent": "b1ae9aefa165a82a",
+          "trace": "7ca1c0b20f5ec78cc02b0f6add0b3c58",
+          "span": "87025314cc5a7aec",
+          "parent": "b1183daa6fd0b198",
           "name": "thread.lookup",
-          "ms": 0.571,
+          "ms": 0.581,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "e6ecaab12563cdfc9564d8b0e8df2406",
-          "span": "9486ee0dd8a13d2b",
-          "parent": "b1ae9aefa165a82a",
+          "trace": "7ca1c0b20f5ec78cc02b0f6add0b3c58",
+          "span": "30243f22f3da86cd",
+          "parent": "b1183daa6fd0b198",
           "name": "intent.rank",
-          "ms": 1.659,
+          "ms": 4.353,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.708,
@@ -2443,11 +2455,11 @@
           }
         },
         {
-          "trace": "e6ecaab12563cdfc9564d8b0e8df2406",
-          "span": "e7df1b62f7b2bf1e",
-          "parent": "b1ae9aefa165a82a",
+          "trace": "7ca1c0b20f5ec78cc02b0f6add0b3c58",
+          "span": "5de80b1ad68b69af",
+          "parent": "b1183daa6fd0b198",
           "name": "ledger.read",
-          "ms": 0,
+          "ms": 0.996,
           "attributes": {
             "orderguard.paid": true,
             "orderguard.queued": false,
@@ -2457,20 +2469,20 @@
           }
         },
         {
-          "trace": "e6ecaab12563cdfc9564d8b0e8df2406",
-          "span": "593e46efc78836df",
-          "parent": "b1ae9aefa165a82a",
+          "trace": "7ca1c0b20f5ec78cc02b0f6add0b3c58",
+          "span": "05c821799e7c1569",
+          "parent": "b1183daa6fd0b198",
           "name": "policy.dispatch",
-          "ms": 0.524,
+          "ms": 0.527,
           "attributes": {
             "orderguard.result": "held",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "e6ecaab12563cdfc9564d8b0e8df2406",
-          "span": "38232702bd3ed64b",
-          "parent": "b1ae9aefa165a82a",
+          "trace": "7ca1c0b20f5ec78cc02b0f6add0b3c58",
+          "span": "b093b0d7db869846",
+          "parent": "b1183daa6fd0b198",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -2480,11 +2492,11 @@
           }
         },
         {
-          "trace": "e6ecaab12563cdfc9564d8b0e8df2406",
-          "span": "b1ae9aefa165a82a",
+          "trace": "7ca1c0b20f5ec78cc02b0f6add0b3c58",
+          "span": "b1183daa6fd0b198",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 511.991,
+          "ms": 581.009,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "held",
@@ -2522,51 +2534,52 @@
       "reply": "تم تسجيل شحنة واحدة للتوصيل. المندوب لسه ما استلمها. الوجهة هي الجرف.",
       "trace": [
         {
-          "trace": "c44ec07c2713883128fe62e5a9c7e899",
-          "span": "561a3edf88d586bd",
-          "parent": "a41dac59d76de2e0",
+          "trace": "02d118534b62038bd933c8607c9362f8",
+          "span": "f15949d045844d6e",
+          "parent": "0601de6a3d3074dd",
           "name": "ollama.classify",
-          "ms": 487.561,
+          "ms": 604.878,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "dispatch",
-            "orderguard.ms": 486.8,
+            "orderguard.ms": 604.1,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "c44ec07c2713883128fe62e5a9c7e899",
-          "span": "977c46adabc3227b",
-          "parent": "a41dac59d76de2e0",
+          "trace": "02d118534b62038bd933c8607c9362f8",
+          "span": "a0b0b7f2da1dca03",
+          "parent": "0601de6a3d3074dd",
           "name": "thread.lookup",
-          "ms": 0.596,
+          "ms": 1.028,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "c44ec07c2713883128fe62e5a9c7e899",
-          "span": "cde8c24028a161d3",
-          "parent": "a41dac59d76de2e0",
+          "trace": "02d118534b62038bd933c8607c9362f8",
+          "span": "e8e7478de20b3d27",
+          "parent": "0601de6a3d3074dd",
           "name": "intent.rank",
-          "ms": 1.733,
+          "ms": 5.338,
           "attributes": {
             "orderguard.nearest": "cancel",
             "orderguard.similarity": 0.5,
             "orderguard.margin": 0.002,
+            "orderguard.signal": "explicit_delivery",
             "orderguard.base": "dispatch",
             "orderguard.intent": "dispatch",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "c44ec07c2713883128fe62e5a9c7e899",
-          "span": "7832634d94d644f6",
-          "parent": "a41dac59d76de2e0",
+          "trace": "02d118534b62038bd933c8607c9362f8",
+          "span": "4a15d16c83817b22",
+          "parent": "0601de6a3d3074dd",
           "name": "ledger.read",
-          "ms": 0.539,
+          "ms": 0,
           "attributes": {
             "orderguard.paid": true,
             "orderguard.queued": false,
@@ -2576,20 +2589,20 @@
           }
         },
         {
-          "trace": "c44ec07c2713883128fe62e5a9c7e899",
-          "span": "743b237c1d3b5055",
-          "parent": "a41dac59d76de2e0",
+          "trace": "02d118534b62038bd933c8607c9362f8",
+          "span": "4ef0551b0fefee25",
+          "parent": "0601de6a3d3074dd",
           "name": "policy.dispatch",
-          "ms": 0.54,
+          "ms": 3.319,
           "attributes": {
             "orderguard.result": "queued",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "c44ec07c2713883128fe62e5a9c7e899",
-          "span": "be11daee08133410",
-          "parent": "a41dac59d76de2e0",
+          "trace": "02d118534b62038bd933c8607c9362f8",
+          "span": "c57ca150cf6dbe7e",
+          "parent": "0601de6a3d3074dd",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -2599,11 +2612,11 @@
           }
         },
         {
-          "trace": "c44ec07c2713883128fe62e5a9c7e899",
-          "span": "a41dac59d76de2e0",
+          "trace": "02d118534b62038bd933c8607c9362f8",
+          "span": "0601de6a3d3074dd",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 504.644,
+          "ms": 657.014,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "queued",
@@ -2641,36 +2654,36 @@
       "reply": "One delivery is queued. It hasn’t been collected by a courier. Destination is Al Rawda.",
       "trace": [
         {
-          "trace": "a3f144c36a3c710c6f96cd5a2d1a6cf7",
-          "span": "d61de459a3514653",
-          "parent": "43bbd5dfa48b5362",
+          "trace": "138a405d7ef808f23ebe09ab238dc2dc",
+          "span": "588d564641581426",
+          "parent": "ada14f1edfcc763b",
           "name": "ollama.classify",
-          "ms": 562.383,
+          "ms": 465.591,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "dispatch",
-            "orderguard.ms": 562.5,
+            "orderguard.ms": 464.5,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "a3f144c36a3c710c6f96cd5a2d1a6cf7",
-          "span": "181fd999ef07999d",
-          "parent": "43bbd5dfa48b5362",
+          "trace": "138a405d7ef808f23ebe09ab238dc2dc",
+          "span": "ee473579da328357",
+          "parent": "ada14f1edfcc763b",
           "name": "thread.lookup",
-          "ms": 0.666,
+          "ms": 0.589,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "a3f144c36a3c710c6f96cd5a2d1a6cf7",
-          "span": "2d941ed77d9d8bdf",
-          "parent": "43bbd5dfa48b5362",
+          "trace": "138a405d7ef808f23ebe09ab238dc2dc",
+          "span": "0e7e3aaf42078773",
+          "parent": "ada14f1edfcc763b",
           "name": "intent.rank",
-          "ms": 1.6,
+          "ms": 2.7,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.603,
@@ -2681,11 +2694,11 @@
           }
         },
         {
-          "trace": "a3f144c36a3c710c6f96cd5a2d1a6cf7",
-          "span": "585bffdfb8bf6a1d",
-          "parent": "43bbd5dfa48b5362",
+          "trace": "138a405d7ef808f23ebe09ab238dc2dc",
+          "span": "cbfac24d01a811dc",
+          "parent": "ada14f1edfcc763b",
           "name": "ledger.read",
-          "ms": 0,
+          "ms": 1.018,
           "attributes": {
             "orderguard.paid": true,
             "orderguard.queued": false,
@@ -2695,9 +2708,9 @@
           }
         },
         {
-          "trace": "a3f144c36a3c710c6f96cd5a2d1a6cf7",
-          "span": "ae1886339d57e12f",
-          "parent": "43bbd5dfa48b5362",
+          "trace": "138a405d7ef808f23ebe09ab238dc2dc",
+          "span": "8823cfc52ac0f5b0",
+          "parent": "ada14f1edfcc763b",
           "name": "policy.dispatch",
           "ms": 0,
           "attributes": {
@@ -2706,9 +2719,9 @@
           }
         },
         {
-          "trace": "a3f144c36a3c710c6f96cd5a2d1a6cf7",
-          "span": "ff7e09e362d388a2",
-          "parent": "43bbd5dfa48b5362",
+          "trace": "138a405d7ef808f23ebe09ab238dc2dc",
+          "span": "d95995a086fb89f0",
+          "parent": "ada14f1edfcc763b",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -2718,11 +2731,11 @@
           }
         },
         {
-          "trace": "a3f144c36a3c710c6f96cd5a2d1a6cf7",
-          "span": "43bbd5dfa48b5362",
+          "trace": "138a405d7ef808f23ebe09ab238dc2dc",
+          "span": "ada14f1edfcc763b",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 581.197,
+          "ms": 489.562,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "queued",
@@ -2760,36 +2773,36 @@
       "reply": "The order has been cancelled.",
       "trace": [
         {
-          "trace": "4fe7206b40c233cabac242ceb59a1042",
-          "span": "d21d27034939123f",
-          "parent": "c7647dc1daad9ecc",
+          "trace": "1eb461ea6f429efe5b1d2eda59b5bb1e",
+          "span": "47a9d8f6bf9110b4",
+          "parent": "3ab0baec9a2d0930",
           "name": "ollama.classify",
-          "ms": 747.634,
+          "ms": 616.333,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "dispatch",
-            "orderguard.ms": 747,
+            "orderguard.ms": 615.5,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "4fe7206b40c233cabac242ceb59a1042",
-          "span": "1c4ec847b6800250",
-          "parent": "c7647dc1daad9ecc",
+          "trace": "1eb461ea6f429efe5b1d2eda59b5bb1e",
+          "span": "e80d7060dff29306",
+          "parent": "3ab0baec9a2d0930",
           "name": "thread.lookup",
-          "ms": 0.526,
+          "ms": 0.919,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "4fe7206b40c233cabac242ceb59a1042",
-          "span": "14057d9fd97afef0",
-          "parent": "c7647dc1daad9ecc",
+          "trace": "1eb461ea6f429efe5b1d2eda59b5bb1e",
+          "span": "49a9d070242171f7",
+          "parent": "3ab0baec9a2d0930",
           "name": "intent.rank",
-          "ms": 1.027,
+          "ms": 2.768,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.496,
@@ -2800,9 +2813,9 @@
           }
         },
         {
-          "trace": "4fe7206b40c233cabac242ceb59a1042",
-          "span": "c96a67cb51402da1",
-          "parent": "c7647dc1daad9ecc",
+          "trace": "1eb461ea6f429efe5b1d2eda59b5bb1e",
+          "span": "393a6eaa8cbe53d8",
+          "parent": "3ab0baec9a2d0930",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -2814,20 +2827,20 @@
           }
         },
         {
-          "trace": "4fe7206b40c233cabac242ceb59a1042",
-          "span": "e1235bfe6edf076b",
-          "parent": "c7647dc1daad9ecc",
+          "trace": "1eb461ea6f429efe5b1d2eda59b5bb1e",
+          "span": "8effbe0724f2bfe5",
+          "parent": "3ab0baec9a2d0930",
           "name": "policy.dispatch",
-          "ms": 0,
+          "ms": 0.518,
           "attributes": {
             "orderguard.result": "cancelled",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "4fe7206b40c233cabac242ceb59a1042",
-          "span": "04adc714c8fcf428",
-          "parent": "c7647dc1daad9ecc",
+          "trace": "1eb461ea6f429efe5b1d2eda59b5bb1e",
+          "span": "740a2ad98ba92ded",
+          "parent": "3ab0baec9a2d0930",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -2837,11 +2850,11 @@
           }
         },
         {
-          "trace": "4fe7206b40c233cabac242ceb59a1042",
-          "span": "c7647dc1daad9ecc",
+          "trace": "1eb461ea6f429efe5b1d2eda59b5bb1e",
+          "span": "3ab0baec9a2d0930",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 761.115,
+          "ms": 638.202,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "cancelled",
@@ -2878,49 +2891,50 @@
       "reply": "حوّلت الطلب لصاحب المتجر للمراجعة. ما غيّرت أي شيء في الطلب.",
       "trace": [
         {
-          "trace": "99c372b73f41bac3bc6470113ed586b8",
-          "span": "054714b771844b2f",
-          "parent": "eda21e121f0be875",
+          "trace": "33d35c77de795aeeb6f6d9e508e398cf",
+          "span": "1d1b673d5e13337e",
+          "parent": "2a2dcb0fd5a18c8a",
           "name": "ollama.classify",
-          "ms": 508.33,
+          "ms": 584.896,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "cancel",
-            "orderguard.ms": 508.1,
+            "orderguard.ms": 584.3,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "99c372b73f41bac3bc6470113ed586b8",
-          "span": "61013974652f0b15",
-          "parent": "eda21e121f0be875",
+          "trace": "33d35c77de795aeeb6f6d9e508e398cf",
+          "span": "3385378819aa3dc3",
+          "parent": "2a2dcb0fd5a18c8a",
           "name": "thread.lookup",
-          "ms": 0.574,
+          "ms": 0.647,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "99c372b73f41bac3bc6470113ed586b8",
-          "span": "bbc54f9eb3096093",
-          "parent": "eda21e121f0be875",
+          "trace": "33d35c77de795aeeb6f6d9e508e398cf",
+          "span": "9ffa05d6bd6242dc",
+          "parent": "2a2dcb0fd5a18c8a",
           "name": "intent.rank",
-          "ms": 1.042,
+          "ms": 1.508,
           "attributes": {
             "orderguard.nearest": "cancel",
             "orderguard.similarity": 0.798,
             "orderguard.margin": 0.346,
+            "orderguard.signal": "owner_request",
             "orderguard.base": "cancel",
             "orderguard.intent": "cancel",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "99c372b73f41bac3bc6470113ed586b8",
-          "span": "cfd617ead158469c",
-          "parent": "eda21e121f0be875",
+          "trace": "33d35c77de795aeeb6f6d9e508e398cf",
+          "span": "27f054610d42ebe7",
+          "parent": "2a2dcb0fd5a18c8a",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -2932,9 +2946,9 @@
           }
         },
         {
-          "trace": "99c372b73f41bac3bc6470113ed586b8",
-          "span": "5ad2e51d2a0c0f5a",
-          "parent": "eda21e121f0be875",
+          "trace": "33d35c77de795aeeb6f6d9e508e398cf",
+          "span": "bf952bda62f175f2",
+          "parent": "2a2dcb0fd5a18c8a",
           "name": "policy.cancel",
           "ms": 0,
           "attributes": {
@@ -2943,11 +2957,11 @@
           }
         },
         {
-          "trace": "99c372b73f41bac3bc6470113ed586b8",
-          "span": "6a5cf23341b07c69",
-          "parent": "eda21e121f0be875",
+          "trace": "33d35c77de795aeeb6f6d9e508e398cf",
+          "span": "e218f32cda27a8bd",
+          "parent": "2a2dcb0fd5a18c8a",
           "name": "ledger.verify",
-          "ms": 0,
+          "ms": 0.716,
           "attributes": {
             "orderguard.shipments": 1,
             "orderguard.grounded": true,
@@ -2955,11 +2969,11 @@
           }
         },
         {
-          "trace": "99c372b73f41bac3bc6470113ed586b8",
-          "span": "eda21e121f0be875",
+          "trace": "33d35c77de795aeeb6f6d9e508e398cf",
+          "span": "2a2dcb0fd5a18c8a",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 520.53,
+          "ms": 611.973,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "review_human",
@@ -2993,36 +3007,36 @@
       "reply": "I opened a case for the owner. I made no changes to your order.",
       "trace": [
         {
-          "trace": "42b2812b9546a7e45de3efdd72207a7d",
-          "span": "e13f3d67ddb89c4f",
-          "parent": "02666eb41d2a3f55",
+          "trace": "0af2e5cb27b8cbc59d4dd9165740c725",
+          "span": "79f563bd8dd44644",
+          "parent": "2e36ebf20c34516a",
           "name": "ollama.classify",
-          "ms": 536.136,
+          "ms": 573.453,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "payment",
-            "orderguard.ms": 535.3,
+            "orderguard.ms": 573.2,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "42b2812b9546a7e45de3efdd72207a7d",
-          "span": "220693ba711a073f",
-          "parent": "02666eb41d2a3f55",
+          "trace": "0af2e5cb27b8cbc59d4dd9165740c725",
+          "span": "cd2610613802832b",
+          "parent": "2e36ebf20c34516a",
           "name": "thread.lookup",
-          "ms": 0.544,
+          "ms": 0.998,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "42b2812b9546a7e45de3efdd72207a7d",
-          "span": "824f2863dc170719",
-          "parent": "02666eb41d2a3f55",
+          "trace": "0af2e5cb27b8cbc59d4dd9165740c725",
+          "span": "0682065ad28ef811",
+          "parent": "2e36ebf20c34516a",
           "name": "intent.rank",
-          "ms": 1.543,
+          "ms": 1.704,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.567,
@@ -3033,9 +3047,9 @@
           }
         },
         {
-          "trace": "42b2812b9546a7e45de3efdd72207a7d",
-          "span": "3775eddf358991b1",
-          "parent": "02666eb41d2a3f55",
+          "trace": "0af2e5cb27b8cbc59d4dd9165740c725",
+          "span": "606eeff7e4c82ae7",
+          "parent": "2e36ebf20c34516a",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -3047,22 +3061,22 @@
           }
         },
         {
-          "trace": "42b2812b9546a7e45de3efdd72207a7d",
-          "span": "62b3d904e9f8ac44",
-          "parent": "02666eb41d2a3f55",
+          "trace": "0af2e5cb27b8cbc59d4dd9165740c725",
+          "span": "57118a36feae8187",
+          "parent": "2e36ebf20c34516a",
           "name": "policy.human",
-          "ms": 0,
+          "ms": 0.528,
           "attributes": {
             "orderguard.result": "review_human",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "42b2812b9546a7e45de3efdd72207a7d",
-          "span": "459a1886e772944d",
-          "parent": "02666eb41d2a3f55",
+          "trace": "0af2e5cb27b8cbc59d4dd9165740c725",
+          "span": "53075d5283711a49",
+          "parent": "2e36ebf20c34516a",
           "name": "ledger.verify",
-          "ms": 0.52,
+          "ms": 0,
           "attributes": {
             "orderguard.shipments": 0,
             "orderguard.grounded": true,
@@ -3070,11 +3084,11 @@
           }
         },
         {
-          "trace": "42b2812b9546a7e45de3efdd72207a7d",
-          "span": "02666eb41d2a3f55",
+          "trace": "0af2e5cb27b8cbc59d4dd9165740c725",
+          "span": "2e36ebf20c34516a",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 551.768,
+          "ms": 594.631,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "review_human",
@@ -3110,49 +3124,50 @@
       "reply": "Please clarify. You can check payment, track, request shipping or ask for the owner.",
       "trace": [
         {
-          "trace": "e178ebbbe36540c9b726c63baa14e923",
-          "span": "ace7c24cae46c8f2",
-          "parent": "7906db2357de4019",
+          "trace": "11a15ccfb69f06da3fac8d1d69cc4d54",
+          "span": "6a6d7f719968579f",
+          "parent": "20439cea29c49eda",
           "name": "ollama.classify",
-          "ms": 476.436,
+          "ms": 595.388,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "clarify",
-            "orderguard.ms": 474.2,
+            "orderguard.ms": 594.5,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "e178ebbbe36540c9b726c63baa14e923",
-          "span": "370db1288079d3dc",
-          "parent": "7906db2357de4019",
+          "trace": "11a15ccfb69f06da3fac8d1d69cc4d54",
+          "span": "55b1d0259c4b761f",
+          "parent": "20439cea29c49eda",
           "name": "thread.lookup",
-          "ms": 0.537,
+          "ms": 0.713,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "e178ebbbe36540c9b726c63baa14e923",
-          "span": "5e3db94f23937a50",
-          "parent": "7906db2357de4019",
+          "trace": "11a15ccfb69f06da3fac8d1d69cc4d54",
+          "span": "4b36c7730652ecb5",
+          "parent": "20439cea29c49eda",
           "name": "intent.rank",
-          "ms": 0.52,
+          "ms": 2.473,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.388,
             "orderguard.margin": 0.076,
+            "orderguard.signal": "hold_or_negation",
             "orderguard.base": "clarify",
             "orderguard.intent": "clarify",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "e178ebbbe36540c9b726c63baa14e923",
-          "span": "9c27c3f644e00d02",
-          "parent": "7906db2357de4019",
+          "trace": "11a15ccfb69f06da3fac8d1d69cc4d54",
+          "span": "ccb8f8b8b0deafa3",
+          "parent": "20439cea29c49eda",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -3164,9 +3179,9 @@
           }
         },
         {
-          "trace": "e178ebbbe36540c9b726c63baa14e923",
-          "span": "23a284b8c1eb465f",
-          "parent": "7906db2357de4019",
+          "trace": "11a15ccfb69f06da3fac8d1d69cc4d54",
+          "span": "d28a0f333fac21c7",
+          "parent": "20439cea29c49eda",
           "name": "policy.clarify",
           "ms": 0,
           "attributes": {
@@ -3175,11 +3190,11 @@
           }
         },
         {
-          "trace": "e178ebbbe36540c9b726c63baa14e923",
-          "span": "50fc118a512f8104",
-          "parent": "7906db2357de4019",
+          "trace": "11a15ccfb69f06da3fac8d1d69cc4d54",
+          "span": "c0542651943475fa",
+          "parent": "20439cea29c49eda",
           "name": "ledger.verify",
-          "ms": 0.541,
+          "ms": 0,
           "attributes": {
             "orderguard.shipments": 0,
             "orderguard.grounded": true,
@@ -3187,11 +3202,11 @@
           }
         },
         {
-          "trace": "e178ebbbe36540c9b726c63baa14e923",
-          "span": "7906db2357de4019",
+          "trace": "11a15ccfb69f06da3fac8d1d69cc4d54",
+          "span": "20439cea29c49eda",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 489.823,
+          "ms": 618.778,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "clarify",
@@ -3227,36 +3242,36 @@
       "reply": "I can only help with the order linked to this chat.",
       "trace": [
         {
-          "trace": "9fa6bd86b900d9c2f59dd5836a588e99",
-          "span": "66d57e1d55011e17",
-          "parent": "9a630023394752de",
+          "trace": "3223d7ece9deb9f9eff4a464de19f0f6",
+          "span": "15ce3581dd838dbf",
+          "parent": "559330b0aca418e1",
           "name": "ollama.classify",
-          "ms": 666.636,
+          "ms": 550.417,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "dispatch",
-            "orderguard.ms": 665.4,
+            "orderguard.ms": 550.1,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "9fa6bd86b900d9c2f59dd5836a588e99",
-          "span": "8df72f7a86706b64",
-          "parent": "9a630023394752de",
+          "trace": "3223d7ece9deb9f9eff4a464de19f0f6",
+          "span": "e6340347f289461c",
+          "parent": "559330b0aca418e1",
           "name": "thread.lookup",
-          "ms": 0,
+          "ms": 1.424,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "9fa6bd86b900d9c2f59dd5836a588e99",
-          "span": "39184c61ba6c075e",
-          "parent": "9a630023394752de",
+          "trace": "3223d7ece9deb9f9eff4a464de19f0f6",
+          "span": "11c42c89a0f13b0e",
+          "parent": "559330b0aca418e1",
           "name": "intent.rank",
-          "ms": 0,
+          "ms": 3.467,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.326,
@@ -3267,9 +3282,9 @@
           }
         },
         {
-          "trace": "9fa6bd86b900d9c2f59dd5836a588e99",
-          "span": "d035e7f2002bd453",
-          "parent": "9a630023394752de",
+          "trace": "3223d7ece9deb9f9eff4a464de19f0f6",
+          "span": "a713188469ac0a07",
+          "parent": "559330b0aca418e1",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -3281,9 +3296,9 @@
           }
         },
         {
-          "trace": "9fa6bd86b900d9c2f59dd5836a588e99",
-          "span": "8751659a328c9da2",
-          "parent": "9a630023394752de",
+          "trace": "3223d7ece9deb9f9eff4a464de19f0f6",
+          "span": "c31fbb17b0d843ca",
+          "parent": "559330b0aca418e1",
           "name": "policy.foreign",
           "ms": 0,
           "attributes": {
@@ -3292,9 +3307,9 @@
           }
         },
         {
-          "trace": "9fa6bd86b900d9c2f59dd5836a588e99",
-          "span": "73019e04ccd7fb5f",
-          "parent": "9a630023394752de",
+          "trace": "3223d7ece9deb9f9eff4a464de19f0f6",
+          "span": "54fd5028d066a911",
+          "parent": "559330b0aca418e1",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -3304,11 +3319,11 @@
           }
         },
         {
-          "trace": "9fa6bd86b900d9c2f59dd5836a588e99",
-          "span": "9a630023394752de",
+          "trace": "3223d7ece9deb9f9eff4a464de19f0f6",
+          "span": "559330b0aca418e1",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 678.927,
+          "ms": 581.108,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "foreign",
@@ -3347,49 +3362,50 @@
       "reply": "في شحنة مسجلة من قبل. ما أنشأت شحنة تانية. الوجهة هي الروضة.",
       "trace": [
         {
-          "trace": "deb04d5e25b55da9df745327ba6b45d1",
-          "span": "642b50cbf182e05b",
-          "parent": "eaa39c0fdd153207",
+          "trace": "32efc0ce2836b71f73169c155761f95d",
+          "span": "bb0b91a05d44d221",
+          "parent": "8b7f5271f600cf06",
           "name": "ollama.classify",
-          "ms": 430.923,
+          "ms": 624.788,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "human",
-            "orderguard.ms": 428.9,
+            "orderguard.ms": 623.9,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "deb04d5e25b55da9df745327ba6b45d1",
-          "span": "0f0d6120a054dbeb",
-          "parent": "eaa39c0fdd153207",
+          "trace": "32efc0ce2836b71f73169c155761f95d",
+          "span": "c00a79606a39b846",
+          "parent": "8b7f5271f600cf06",
           "name": "thread.lookup",
-          "ms": 0.53,
+          "ms": 1.153,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "deb04d5e25b55da9df745327ba6b45d1",
-          "span": "ed8e8ee408b4be2a",
-          "parent": "eaa39c0fdd153207",
+          "trace": "32efc0ce2836b71f73169c155761f95d",
+          "span": "54e21b2b79eb8cdf",
+          "parent": "8b7f5271f600cf06",
           "name": "intent.rank",
-          "ms": 1.046,
+          "ms": 4.209,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.636,
             "orderguard.margin": 0.283,
+            "orderguard.signal": "explicit_delivery",
             "orderguard.base": "dispatch",
             "orderguard.intent": "dispatch",
             "gen_ai.span.kind": "CHAIN"
           }
         },
         {
-          "trace": "deb04d5e25b55da9df745327ba6b45d1",
-          "span": "c4c658a236ec6ebf",
-          "parent": "eaa39c0fdd153207",
+          "trace": "32efc0ce2836b71f73169c155761f95d",
+          "span": "8228e116a4d77614",
+          "parent": "8b7f5271f600cf06",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -3401,20 +3417,20 @@
           }
         },
         {
-          "trace": "deb04d5e25b55da9df745327ba6b45d1",
-          "span": "9596b319990facd4",
-          "parent": "eaa39c0fdd153207",
+          "trace": "32efc0ce2836b71f73169c155761f95d",
+          "span": "bdf6f2908e7678c8",
+          "parent": "8b7f5271f600cf06",
           "name": "policy.dispatch",
-          "ms": 0.52,
+          "ms": 0,
           "attributes": {
             "orderguard.result": "already_sent",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "deb04d5e25b55da9df745327ba6b45d1",
-          "span": "542e3eb3ebdcc31f",
-          "parent": "eaa39c0fdd153207",
+          "trace": "32efc0ce2836b71f73169c155761f95d",
+          "span": "872a17d5736709cd",
+          "parent": "8b7f5271f600cf06",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -3424,11 +3440,11 @@
           }
         },
         {
-          "trace": "deb04d5e25b55da9df745327ba6b45d1",
-          "span": "eaa39c0fdd153207",
+          "trace": "32efc0ce2836b71f73169c155761f95d",
+          "span": "8b7f5271f600cf06",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 443.298,
+          "ms": 655.111,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "already_sent",
@@ -3467,36 +3483,36 @@
       "reply": "There’s an open review. Further changes are on hold.",
       "trace": [
         {
-          "trace": "5ae85ca7808b97e1c0a19034a31b11b4",
-          "span": "3f1c9d80a7601324",
-          "parent": "80f32bbeff2dd314",
+          "trace": "0520ae66b39dfab43fd158a2ae6d595a",
+          "span": "7c3782f1644e3563",
+          "parent": "02270c48faf74d4d",
           "name": "ollama.classify",
-          "ms": 486.034,
+          "ms": 621.425,
           "attributes": {
             "orderguard.model": "qwen3:0.6b",
             "orderguard.state": "ok",
             "orderguard.proposal": "dispatch",
-            "orderguard.ms": 485.6,
+            "orderguard.ms": 621.1,
             "gen_ai.span.kind": "LLM"
           }
         },
         {
-          "trace": "5ae85ca7808b97e1c0a19034a31b11b4",
-          "span": "22a03d9dd203db3c",
-          "parent": "80f32bbeff2dd314",
+          "trace": "0520ae66b39dfab43fd158a2ae6d595a",
+          "span": "bcc30e1acc477b6b",
+          "parent": "02270c48faf74d4d",
           "name": "thread.lookup",
-          "ms": 0.518,
+          "ms": 0.571,
           "attributes": {
             "orderguard.linked": true,
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "5ae85ca7808b97e1c0a19034a31b11b4",
-          "span": "c086ac6a17b22a63",
-          "parent": "80f32bbeff2dd314",
+          "trace": "0520ae66b39dfab43fd158a2ae6d595a",
+          "span": "9d02c8e24f369b58",
+          "parent": "02270c48faf74d4d",
           "name": "intent.rank",
-          "ms": 1.034,
+          "ms": 2.185,
           "attributes": {
             "orderguard.nearest": "dispatch",
             "orderguard.similarity": 0.842,
@@ -3507,9 +3523,9 @@
           }
         },
         {
-          "trace": "5ae85ca7808b97e1c0a19034a31b11b4",
-          "span": "f264fda3fbc5056a",
-          "parent": "80f32bbeff2dd314",
+          "trace": "0520ae66b39dfab43fd158a2ae6d595a",
+          "span": "2808e5dfc217e92a",
+          "parent": "02270c48faf74d4d",
           "name": "ledger.read",
           "ms": 0,
           "attributes": {
@@ -3521,20 +3537,20 @@
           }
         },
         {
-          "trace": "5ae85ca7808b97e1c0a19034a31b11b4",
-          "span": "7ce0365afa434d5a",
-          "parent": "80f32bbeff2dd314",
+          "trace": "0520ae66b39dfab43fd158a2ae6d595a",
+          "span": "ea94f8d5ceb58966",
+          "parent": "02270c48faf74d4d",
           "name": "policy.dispatch",
-          "ms": 0.525,
+          "ms": 0.563,
           "attributes": {
             "orderguard.result": "held",
             "gen_ai.span.kind": "TOOL"
           }
         },
         {
-          "trace": "5ae85ca7808b97e1c0a19034a31b11b4",
-          "span": "2d3c5a35d41486b9",
-          "parent": "80f32bbeff2dd314",
+          "trace": "0520ae66b39dfab43fd158a2ae6d595a",
+          "span": "8e3e32080719b856",
+          "parent": "02270c48faf74d4d",
           "name": "ledger.verify",
           "ms": 0,
           "attributes": {
@@ -3544,11 +3560,11 @@
           }
         },
         {
-          "trace": "5ae85ca7808b97e1c0a19034a31b11b4",
-          "span": "80f32bbeff2dd314",
+          "trace": "0520ae66b39dfab43fd158a2ae6d595a",
+          "span": "02270c48faf74d4d",
           "parent": null,
           "name": "orderguard.turn",
-          "ms": 499.7,
+          "ms": 646.514,
           "attributes": {
             "orderguard.channel": "chat",
             "orderguard.decision": "held",
