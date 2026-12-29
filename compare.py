@@ -114,7 +114,7 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
         "--cases",
-        choices=("field_trials", "unseen", "dialects"),
+        choices=("field_trials", "unseen", "dialects", "dialect_check"),
         default="field_trials",
     )
     opts = parser.parse_args()
