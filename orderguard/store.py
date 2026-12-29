@@ -89,7 +89,7 @@ class Shop:
         return dict(row)
 
     def payment(self, event, amount, currency):
-        """Called only by the fixture payment simulator. It is not a public webhook."""
+        """Called by trusted test fixtures or the local signed-receipt adapter."""
         order = self.read()
         old = self.db.execute(
             "SELECT amount,currency FROM receipts WHERE token=? AND event=?",

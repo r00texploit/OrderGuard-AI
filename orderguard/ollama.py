@@ -1,9 +1,8 @@
 """Local-only structured inference. The network response is a suggestion, never an order."""
 
-from http.client import HTTPConnection, HTTPException
 import json
-import time
 import threading
+import time
 
 MODELS = ("qwen3:0.6b", "qwen3:1.7b")
 LABELS = (
@@ -36,6 +35,8 @@ LOCK = threading.BoundedSemaphore(1)
 
 
 def classify(message, model, timeout=20):
+    from http.client import HTTPConnection, HTTPException
+
     if model not in MODELS:
         raise ValueError("Choose a supported local Qwen3 model")
     started = time.perf_counter()

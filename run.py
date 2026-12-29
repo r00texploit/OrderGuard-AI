@@ -11,8 +11,8 @@ from pathlib import Path
 
 from orderguard import store
 from orderguard.agent import handle, snapshot
-from orderguard.trace import trace_installed
 from orderguard.ollama import MODELS
+from orderguard.trace import trace_installed
 
 ROOT = Path(__file__).resolve().parent
 ASSETS = {

@@ -1,7 +1,7 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 const offline = !!window.OFFLINE_REPORT;
-let ar = offline,
+let ar = offline && location.hash === "#ar",
   view = offline ? "report" : "desk",
   state,
   evidence = window.OFFLINE_REPORT,
@@ -86,6 +86,7 @@ const aTitles = [
 const caseTitle = (c) =>
   ar ? aTitles[Number(c.id.slice(-2)) - 1] || c.title : c.title;
 async function api(path, body) {
+  if (window.orderApi) return window.orderApi(path, body);
   const res = await fetch(
     "/api/" + path,
     body
@@ -325,7 +326,7 @@ function report() {
   $("#view").innerHTML =
     `<div class="lead"><div><h1>${word("Reliability report", "تقرير موثوقية الوكيل")}</h1>
   <p>${word("Recorded results from an Ajman flower shop simulation. Select an episode to inspect its trace.", "نتائج مسجلة لمحاكاة متجر زهور في عجمان. اختَر حالة عشان تراجع القرار وخطواته.")}</p></div>
-  <div class="flow">${badge("Future AGI · Agent Learning Kit", "good")}${badge("TraceAI")}</div></div>
+  <div class="flow">${badge("Future AGI · Agent Learning Kit", "good")}${badge("TraceAI")}${data.model ? badge(data.model) : ""}</div></div>
   <div class="metric-grid">
   ${metric("agent", word("OrderGuard agent", "وكيل OrderGuard"), word("Six checks per case", "ستة فحوص لكل حالة"))}
   ${metric("baseline", word("Baseline", "خط الأساس"), word("Nearest example only", "أقرب مثال لغوي فقط"))}
@@ -338,6 +339,7 @@ function report() {
   <div class="list">${filtered.map((t) => `<button class="case ${t.id === current ? "active" : ""}" aria-pressed="${t.id === current}" data-id="${t.id}"><span class="stamp">${t.id.slice(-2)}</span><span>${display(caseTitle(t))}<small>${levelName(t.level)} · ${display(title(t.actual))}</small></span>${badge(t.passed ? word("Pass", "نجح") : word("Fail", "فشل"), t.passed ? "good" : "warn")}</button>`).join("")}</div></section>
   <article class="card evidence-card">${c ? details(c) : '<div class="pad">' + word("No matching cases", "لا توجد نتائج مطابقة") + "</div>"}</article></div>
   <section class="card pad method"><details open><summary>${word("What changed after the first run?", "شنو اتغيّر بعد أول تشغيل؟")}</summary><p>${word("The first guarded version passed 28 of 30 cases. It confused a payment check with a refund request and asked for unnecessary clarification on another. Payment questions now read the ledger. A refund review requires an explicit request.", "النسخة الأولى بعد إضافة قواعد الأمان اجتازت 28 حالة من 30. خلطت استعلام دفع بطلب استرداد، وطلبت توضيحاً لسؤال دفع آخر. الآن نتحقق من السجل عند السؤال عن الدفع ونشترط طلباً صريحاً لمراجعة الاسترداد.")}</p></details>
+  <details><summary>${word("How does this compare with fresh messages?", "كيف كان الأداء مع رسائل جديدة؟")}</summary><p>${word("In a separate 32-message intent test the local Qwen3 hybrid identified 23 correctly and retrieval with rules identified 24. None of the non-dispatch examples caused a shipment. This measures intent classification, while the 30 episodes above measure shop outcomes.", "في اختبار منفصل من 32 رسالة تعرّف النظام مع Qwen3 على 23 نية صحيحة مقابل 24 باستخدام القواعد والتشابه وحدهما. لم ينتج عن رسائل غير الشحن أي شحنة. هذا اختبار لفهم النية، بينما تقيس الحالات الثلاثون نتائج الإجراءات.")}</p></details>
   <details><summary>${word("Scoring and limitations", "طريقة القياس والحدود")}</summary><p>${word("Each episode starts from a fresh synthetic order. The evaluator checks the decision, dispatch count, owner review, destination, payment integrity and action receipt using Agent Learning Kit. A case passes only if all six match. These development examples were used to improve the agent. They do not estimate accuracy on unseen customers. No WhatsApp or payment service is connected.", "كل حالة تبدأ بطلب تجريبي مستقل. تفحص مكتبة Future AGI القرار وعدد الشحنات ومراجعة المالك والمنطقة وسلامة سجل الدفع ووجود سجل تنفيذ. يلزم نجاح الفحوص الستة معاً. استخدمنا هذه الحالات لتحسين الوكيل، لذا النتيجة لا تقدّر دقته مع عملاء جدد. لم نربط واتساب أو بوابة دفع حقيقية.")}</p>
   <small dir="ltr">Agent Learning Kit ${data.packages["agent-learning-kit"]} · TraceAI ${data.packages["fi-instrumentation-otel"]} · seed ${data.seed} · ${scores.agent.checks} checks</small></details></section>`;
   document.querySelectorAll("[data-filter]").forEach(

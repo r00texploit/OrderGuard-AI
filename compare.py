@@ -5,6 +5,7 @@ import json
 import statistics
 import tempfile
 from pathlib import Path
+
 from orderguard import store
 from orderguard.agent import handle
 from orderguard.ollama import MODELS
@@ -20,7 +21,7 @@ def compare(model, save, cases="field_trials"):
         store.initialize(db)
         for i, (text, target, paid) in enumerate(fixtures):
 
-            def trial(m):
+            def trial(m, text=text, paid=paid):
                 token = store.create(db, number=4178)
                 if paid:
                     handle(

@@ -17,7 +17,7 @@ class Interfaces(unittest.TestCase):
             {"action": "noop"},
         ):
             lines = []
-            judge(1337, lambda: proposal, lines.append)
+            judge(1337, lambda proposal=proposal: proposal, lines.append)
             self.assertEqual(lines[-1], {"passed": 0, "episodes": 30})
             self.assertNotIn("verification", lines[0]["observation"])
             self.assertNotIn("review_id", lines[0]["observation"]["order"])

@@ -10,8 +10,8 @@ from fi.alk.evals import evaluate
 from fi.alk.loss import loss_report, verdict_row
 from fi.alk.tasks import compile_task_dataset
 
-from orderguard.ollama import MODELS
 from orderguard.arena import ROOT, OrderWorld, tasks
+from orderguard.ollama import MODELS
 
 
 def run(seed, output, llm=None):
