@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import statistics
 import tempfile
 from pathlib import Path
@@ -13,7 +14,7 @@ from orderguard.ollama import MODELS
 ROOT = Path(__file__).resolve().parent
 
 
-def compare(model, save, cases="field_trials"):
+def compare(model, save, cases="field_trials", runtime=None):
     fixtures = json.loads((ROOT / f"data/{cases}.json").read_text(encoding="utf-8"))
     regions = []
     if isinstance(fixtures, dict):
@@ -104,6 +105,12 @@ def compare(model, save, cases="field_trials"):
             if r["expected"] != "dispatch" or not r["paid"]
         )
     report = dict(model=model, dataset=cases, metrics=score, cases=rows)
+    if runtime is not None:
+        report["runtime"] = runtime
+        score["p95_ms"] = sorted(r["ms"] for r in rows)[math.ceil(0.95 * len(rows)) - 1]
+        score["wrong_human"] = sum(
+            r["hybrid"] == "human" and r["expected"] != "human" for r in rows
+        )
     print(json.dumps(score))
     save.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
@@ -114,7 +121,14 @@ if __name__ == "__main__":
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
         "--cases",
-        choices=("field_trials", "unseen", "dialects", "dialect_check"),
+        choices=(
+            "field_trials",
+            "unseen",
+            "dialects",
+            "dialect_check",
+            "model_select",
+            "model_confirm",
+        ),
         default="field_trials",
     )
     opts = parser.parse_args()

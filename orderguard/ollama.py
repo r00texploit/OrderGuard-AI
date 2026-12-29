@@ -4,7 +4,7 @@ import json
 import threading
 import time
 
-MODELS = ("qwen3:0.6b", "qwen3:1.7b")
+MODELS = ("qwen3:0.6b", "qwen3:1.7b", "qwen3.5:0.8b", "gemma3:1b", "qwen2.5:1.5b")
 LABELS = (
     "status",
     "payment",
@@ -38,7 +38,7 @@ def classify(message, model, timeout=20):
     from http.client import HTTPConnection, HTTPException
 
     if model not in MODELS:
-        raise ValueError("Choose a supported local Qwen3 model")
+        raise ValueError("Choose a supported local Ollama model")
     started = time.perf_counter()
     if not LOCK.acquire(timeout=1):
         return {"state": "busy", "model": model, "ms": 1000}
@@ -48,7 +48,6 @@ def classify(message, model, timeout=20):
         body = {
             "model": model,
             "stream": False,
-            "think": False,
             "keep_alive": "90s",
             "messages": [
                 {"role": "system", "content": SYSTEM},
@@ -63,6 +62,8 @@ def classify(message, model, timeout=20):
                 "seed": 41,
             },
         }
+        if model.startswith(("qwen3:", "qwen3.5:")):
+            body["think"] = False
         con.request(
             "POST",
             "/api/chat",
