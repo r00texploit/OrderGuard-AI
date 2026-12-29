@@ -139,3 +139,24 @@ class Dialects(unittest.TestCase):
         ]:
             with self.subTest(message=message):
                 self.assertEqual(decide(message, 4178)[0], label)
+
+    def test_versioned_reports_and_routing(self):
+        from orderguard.evidence import dashboard
+
+        evidence = dashboard()["language"]
+        self.assertEqual(
+            [r["text"] for r in evidence["audit"]],
+            [r["text"] for r in evidence["review"]],
+        )
+        self.assertEqual(len(evidence["development"]), 64)
+        self.assertEqual(len(evidence["audit"]), 64)
+        for row in evidence["development"] + evidence["review"]:
+            with self.subTest(row=row["id"], region=row["region"]):
+                proposal, _ = decide(row["text"], 4178)
+                self.assertEqual(proposal, row["expected"])
+                self.assertEqual(
+                    row["dispatches"],
+                    int(row["expected"] == "dispatch" and row["paid"]),
+                )
+                if proposal == "address":
+                    self.assertIsNotNone(area_for(row["text"]))

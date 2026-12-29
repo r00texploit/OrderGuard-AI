@@ -11,6 +11,7 @@ from pathlib import Path
 
 from orderguard import store
 from orderguard.agent import handle, snapshot
+from orderguard.evidence import dashboard
 from orderguard.ollama import MODELS
 from orderguard.trace import trace_installed
 
@@ -70,7 +71,7 @@ class Handler(BaseHTTPRequestHandler):
             name, mime = ASSETS[self.path]
             return self.send((ROOT / "static" / name).read_bytes(), mime=mime)
         if self.path == "/api/evaluation":
-            return self.send((ROOT / "reports" / "evaluation.json").read_bytes())
+            return self.send(dashboard())
         if self.path == "/api/state":
             try:
                 state = snapshot(self.server.path, self.token())

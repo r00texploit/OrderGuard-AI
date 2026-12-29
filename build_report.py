@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+from orderguard.evidence import dashboard
+
 root = Path(__file__).resolve().parent
 assets = root / "static"
 
@@ -12,7 +14,7 @@ def read(name):
     return (assets / name).read_text(encoding="utf-8")
 
 
-data = json.loads((root / "reports" / "evaluation.json").read_text(encoding="utf-8"))
+data = dashboard()
 payload = json.dumps(data, ensure_ascii=False).replace("<", r"\u003c")
 html = read("index.html").replace(
     '<link rel="stylesheet" href="ui.css">', "<style>" + read("ui.css") + "</style>"

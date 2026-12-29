@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from orderguard.evidence import dashboard
+
 root = Path(__file__).resolve().parent
 site = root / "site"
 out = Path(sys.argv[1]).resolve()
@@ -42,7 +44,7 @@ config = (
     + ";window.clientCode="
     + js(read(site / "desk.py"))
     + ";window.savedEvaluation="
-    + js(json.loads(read(root / "reports/evaluation.json")))
+    + js(dashboard())
     + ";"
 )
 page = read(root / "static/index.html").replace(

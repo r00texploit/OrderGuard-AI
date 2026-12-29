@@ -797,3 +797,133 @@ details code {
   cursor: progress;
   opacity: 0.72;
 }
+.quick-lab {
+  margin-block: 16px;
+}
+.language-intro {
+  margin-bottom: 16px;
+}
+.language-intro .blurb {
+  margin: 0.8em 0 0;
+}
+.dialect-breakdown {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 16px 0;
+}
+.dialect-breakdown h3 {
+  margin: 0 0 12px;
+}
+.language-score {
+  display: grid;
+  grid-template-columns: 43px minmax(40px, 1fr) auto;
+  align-items: center;
+  font-size: 13px;
+  gap: 8px;
+  margin-top: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.language-score progress {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 9px;
+  border: none;
+  border-radius: 8px;
+  background: #eaf0f1;
+  overflow: hidden;
+  --bar: #8da3ad;
+}
+.language-score progress.new {
+  --bar: #007466;
+}
+.language-score progress::-webkit-progress-bar {
+  background: #eaf0f1;
+}
+.language-score progress::-webkit-progress-value {
+  background: var(--bar);
+  border-radius: 8px;
+}
+.language-score progress::-moz-progress-bar {
+  background: var(--bar);
+  border-radius: 8px;
+}
+.lang-row {
+  display: grid;
+  grid-template-columns: minmax(0, 2.8fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 12px 20px;
+}
+.lang-row > span {
+  text-align: center;
+}
+.lang-row .question div {
+  text-align: start;
+  font-size: 17px;
+  line-height: 1.65;
+}
+.lab-header {
+  font-size: 13px;
+  color: var(--dim);
+  background: #f4f8f7;
+}
+.lab-header b:not(:first-child) {
+  text-align: center;
+}
+.lab-filter {
+  padding: 12px 20px 16px;
+}
+.scroll-rows {
+  max-height: 510px;
+  overflow: auto;
+}
+@media (max-width: 920px) {
+  .dialect-breakdown {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 650px) {
+  .lang-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+    padding: 10px;
+    font-size: 13px;
+  }
+  .lang-row .question {
+    grid-column: 1/-1;
+    padding: 0 6px 6px;
+  }
+  .lab-header b:first-child {
+    display: none;
+  }
+  .lab-filter {
+    padding: 10px;
+  }
+  .lang-row .tag {
+    font-size: 11px;
+    white-space: normal;
+  }
+  .dialect-breakdown {
+    gap: 8px;
+  }
+  .dialect-breakdown .pad {
+    padding: 10px;
+  }
+  .language-score {
+    grid-template-columns: 36px 1fr auto;
+    font-size: 11px;
+    gap: 4px;
+  }
+  .lab-filter button {
+    font-size: 12px;
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 355px) {
+  .dialect-breakdown {
+    grid-template-columns: 1fr;
+  }
+}

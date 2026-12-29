@@ -1,6 +1,6 @@
 # OrderGuard AI
 
-[**Try a live order**](https://r00texploit.github.io/OrderGuard-AI/desk.html) · [**Watch the 2:12 demo**](https://r00texploit.github.io/OrderGuard-AI/) · [**Explore 30 traces**](https://r00texploit.github.io/OrderGuard-AI/report.html) · [**العربية**](docs/Quick-Start-AR.md)
+[**Try a live order**](https://r00texploit.github.io/OrderGuard-AI/desk.html) · [**Watch the 2:12 demo**](https://r00texploit.github.io/OrderGuard-AI/) · [**Explore 30 traces**](https://r00texploit.github.io/OrderGuard-AI/report.html) · [**Dialect results**](https://r00texploit.github.io/OrderGuard-AI/report.html#dialects) · [**العربية**](docs/Quick-Start-AR.md)
 
 > “I paid. Send the flowers.” A language model can read that message. What evidence should a shop require before it sends a courier?
 
@@ -11,6 +11,44 @@ A bilingual order assistant and a local environment for testing shop agents. The
 A duplicated dispatch can mean a lost bouquet and an extra trip. A bad address edit can send a paid order to the wrong location. Our test is whether the recorded outcome is right even if the conversation sounds convincing. No savings estimate is assumed.
 
 **Scope.** Local development prototype for Future AGI Hacks, problem statement 01, Real business problems. No live WhatsApp connection, payment provider, refund, courier or cloud tracing. All orders, prices and receipts in the demo are synthetic.
+
+## What changed when customers switched dialects?
+
+The first version could miss an ordinary shipping instruction just because a customer said “لو سمحت” (please). It read the word “لو” (if) as a condition. The revised policy recognises the whole courtesy phrase and still stops conditional instructions. It also distinguishes courier questions from requests for a human and recognises regional terms for money, refunds and delivery.
+
+Try these in [the sandbox](https://r00texploit.github.io/OrderGuard-AI/desk.html). Start with a matching synthetic payment. Check that the first two messages leave the dispatch count at zero.
+
+| Message | Interpretation | Expected effect |
+| --- | --- | --- |
+| المندوب طلع ولا لسه؟ | Has the courier left? | Report what the ledger knows. Never invent a pickup or an ETA. |
+| لو وصلت القروش رسل الباقة | Send it if the money arrives | Ask for an unconditional request. |
+| لو سمحت طرشوا الباقة الحين | Please send the bouquet now | Queue one dispatch if the order is paid and eligible. |
+| ابعتولي الورد دلوقتي | Send the flowers now | A replay in another dialect still leaves one dispatch. |
+
+### First pass on 64 separate messages
+
+The initial dialect changes were frozen at `aae5643` before a second, author-written [set of messages](data/dialect_check.json) was added in `3a86471`. Each group has the same mix of intents. We ran the [original](reports/hold-before.json) and [revised](reports/hold-after.json) policies with the same local Qwen3 0.6B model and synthetic ledger states on Windows. The metric counts exact intent matches.
+
+| Test group | Before | First pass |
+| --- | ---: | ---: |
+| Sudanese | 11/16 | 15/16 |
+| Gulf | 8/16 | 14/16 |
+| Egyptian | 8/16 | 15/16 |
+| Levantine | 12/16 | 15/16 |
+| **Total** | **39/64** | **59/64** |
+
+The new policy fixed 21 mistakes and introduced one, misreading a receipt enquiry as a condition. It missed one of eight eligible shipping requests, down from eight. Neither version queued a shipment on the other 56 messages. The revised rules with retrieval also got 59/64 without Ollama. Raw model proposals matched 20/64. The gain came from the language policy. These small synthetic samples cannot estimate performance with actual customers.
+
+[Inspect every prediction and the five first-pass misses](https://r00texploit.github.io/OrderGuard-AI/report.html#dialects). We then handled regional refund and cancellation verbs, attached negatives, a courtesy suffix and the receipt enquiry. The [replay](reports/hold-replay.json) got 64/64 on those **same** prompts. This is regression evidence. A separate [development set](data/dialects.json) moved from [40/64](reports/dialect-before.json) to [64/64](reports/dialect-after.json).
+
+Run the current policy with Ollama. Each command writes a new file and leaves the recorded evidence intact.
+
+```sh
+python compare.py --cases dialect_check --model qwen3:0.6b --out check-local.json
+python compare.py --cases dialects --model qwen3:0.6b --out development-local.json
+```
+
+To reproduce the first pass, run the first command from a worktree at `3a86471`. To compare the original policy, use a separate worktree at `b2e8f3d` and copy only `compare.py` and `data/dialect_check.json` from `3a86471` into it. The intent code never reads test prompts or expected labels. The report joins outputs with messages after the runs.
 
 ## Can your policy beat the simulator?
 
@@ -58,7 +96,7 @@ python run.py --ollama qwen3:0.6b --open
 
 Try “محتاج أتواصل مع مسؤول المحل”. Look for the local model name, measured time and intent in the decision trace. A missing, busy, invalid or unavailable model falls back to retrieval. A real model comparison stops on inference errors. The only model endpoint is loopback on port 11434. The 1.7B alternative uses more memory.
 
-### What the comparison found
+### Earlier bilingual comparison
 
 All prompts and orders are synthetic. The first 24 messages informed changes to the policy. A separate set of 32 messages tested the revised build. Scores count exact intent matches. The separate dispatch check counts non-dispatch messages that created shipments.
 
@@ -69,7 +107,7 @@ All prompts and orders are synthetic. The first 24 messages informed changes to 
 | [Revised 0.6B](reports/tuned.json) | 18/24 | 11/24 | 22/24 | 0 | 489 ms |
 | [New messages, 0.6B](reports/audit.json) | 24/32 | 14/32 | 23/32 | 0 | 505 ms |
 
-The hybrid lost one net match against retrieval on the 32-message audit. For example, it mistook an Arabic question about the driver for a request to speak to a human. It sometimes missed valid delivery requests too. Treat this as a reason to test more dialects and retain an explicit approval boundary. A small, single-machine sample cannot establish a production error rate. Only the first two runs use revision `95a8905`. The revised reports use `cd235b0`. Reproduce the current comparison with
+Before the dialect changes, the hybrid lost one net match against retrieval on the 32-message audit. For example, it mistook an Arabic question about the driver for a request to speak to a human. It sometimes missed valid delivery requests too. Treat this as a reason to test more dialects and retain an explicit approval boundary. A small, single-machine sample cannot establish a production error rate. Only the first two runs use revision `95a8905`. The revised reports use `cd235b0`. After reviewing these cases, reruns reached [24/24](reports/field-retest.json) and [32/32](reports/audit-retest.json). Run the updated classifier with
 
 ```sh
 python compare.py --model qwen3:0.6b --cases field_trials --out trial.json
@@ -92,7 +130,7 @@ python -m unittest discover -s tests -v
 
 The tests include concurrent callbacks, 24 concurrent shipping attempts, order isolation, stale approvals, persistence, HTTP validation, extra message variants and negative-control policies.
 
-Signed fixture tests are optional. Install the Stripe SDK before running the suite to exercise all 19 tests. The tests generate temporary secrets, check the WhatsApp payload signature and account binding, and use Stripe's SDK to verify timestamped test receipts. They reject tampered bodies, live mode, mismatched payment intents, currencies and amounts. A replayed chat message after payment cannot turn into a delivery request. These adapters run offline with no public webhook or outbound API calls.
+Signed fixture tests are optional. Install the Stripe SDK before running the suite to exercise all 26 tests. The tests generate temporary secrets, check the WhatsApp payload signature and account binding, and use Stripe's SDK to verify timestamped test receipts. They reject tampered bodies, live mode, mismatched payment intents, currencies and amounts. A replayed chat message after payment cannot turn into a delivery request. These adapters run offline with no public webhook or outbound API calls.
 
 ```sh
 python -m pip install -r requirements-hooks.txt
@@ -144,6 +182,8 @@ The initial guarded build misunderstood two payment enquiries. Case 03 ranked a 
 ## Limits and next steps
 
 This sandbox deliberately puts chat, simulated provider and owner roles in the same browser. It has no production identity or tenant boundary. Keep it on loopback. Real integrations need authenticated sender mapping, provider-verified events, independently authenticated owner access, privacy controls, reconciliation and an idempotent courier API. The unique outbox proves at-most-one local dispatch intent. It does not prove exactly-once external delivery.
+
+The tests include 384 combinations of commands with negation, conditions, questions, other order references, quoted text or stop symbols. They simulate a model that always proposes shipping. One dispatch on these messages would fail the test.
 
 The current text model understands a limited range of phrasings. Probe it with unseen dialects, mixed intent, branch changes and incomplete addresses before connecting any external services.
 

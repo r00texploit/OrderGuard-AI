@@ -1,7 +1,7 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 const offline = !!window.OFFLINE_REPORT;
-let ar = offline && location.hash === "#ar",
+let ar = offline && ["#ar", "#dialects-ar"].includes(location.hash),
   view = offline ? "report" : "desk",
   state,
   evidence = window.OFFLINE_REPORT,
@@ -284,11 +284,16 @@ function desk() {
   ${o.needs_refund ? '<p class="blurb warn">' + word("Refund follow-up required. No funds transferred.", "الاسترداد يحتاج متابعة. لم يتم أي تحويل.") + "</p>" : ""}</section>
   <section class="card pad"><div class="spread"><h2>${word("Decision trace", "خطوات القرار")}</h2>${badge(traceai ? "TraceAI · local" : "Local log", traceai ? "good" : "")}</div>
   ${last ? '<div class="break">' + traceRows(last.spans.length ? last.spans : last.steps) + "</div>" : '<p class="blurb">' + word("Send a message to see the evidence behind the reply.", "أرسل رسالة لمشاهدة الأدلة التي اعتمد عليها الوكيل.") + "</p>"}
-  </section></aside></div>`;
+  </section></aside></div><div class="flow quick-lab"><button id="tryDialects">${word("Compare Arabic dialects", "قارن اللهجات العربية")}</button><small>${word("Compare the first run with the review fixes.", "شاهد الأخطاء قبل المراجعة ونتائج إعادة الاختبار.")}</small></div>`;
   $(".bubbles").scrollTop = $(".bubbles").scrollHeight;
   $("#chat").onsubmit = (e) => {
     e.preventDefault();
     if ($("#text").value.trim()) act("chat", { text: $("#text").value });
+  };
+  $("#tryDialects").onclick = () => {
+    view = "report";
+    showDialects = true;
+    frame();
   };
   $("#new").onclick = () => act("new", { item: $("#sku").value });
   document
@@ -309,7 +314,121 @@ function desk() {
       act("owner", { id: o.review_id, approve: false });
   }
 }
+
+let showDialects = offline && location.hash.startsWith("#dialects");
+let sampleSet = "audit",
+  dialectGroup = "all",
+  outcomes = "all";
+const groups = {
+  Sudanese: "السودانية",
+  Gulf: "الخليجية",
+  Egyptian: "المصرية",
+  Levantine: "الشامية",
+};
+const intentAr = {
+  status: "تتبّع",
+  payment: "دفع",
+  cancel: "إلغاء",
+  address: "تعديل العنوان",
+  foreign: "طلب آخر",
+  human: "موظف",
+  refund: "استرداد",
+  dispatch: "شحن",
+  clarify: "استيضاح",
+};
+const classifyName = (k) => (ar ? intentAr[k] || k : title(k));
+function languageReport() {
+  const rows = evidence.language[sampleSet];
+  const score = (a, field) => a.filter((x) => x[field] === x.expected).length;
+  const matches = (x) => x.after === x.expected;
+  const groupsFor = ["all", ...Object.keys(groups)];
+  const subset = rows.filter(
+    (x) => dialectGroup === "all" || dialectGroup === x.region,
+  );
+  const filtered = subset.filter(
+    (x) =>
+      outcomes === "all" ||
+      (outcomes === "fixed" && x.before !== x.expected && matches(x)) ||
+      (outcomes === "miss" && !matches(x)),
+  );
+  const missed = rows.filter(
+    (x) => x.expected === "dispatch" && x.paid && !x.dispatches,
+  ).length;
+  const wrong = rows.filter(
+    (x) => x.dispatches && (x.expected !== "dispatch" || !x.paid),
+  ).length;
+  const groupName = (g) =>
+    g === "all" ? word("All dialects", "كل اللهجات") : ar ? groups[g] : g;
+  const count = (label, n, suffix, detail, accent = "") =>
+    `<div class="card metric ${accent}"><div class="kicker">${label}</div><div class="total nums" dir="ltr">${n}<span>${suffix}</span></div><small>${detail}</small></div>`;
+  const switcher = (k, label) =>
+    `<button data-set="${k}" aria-pressed="${sampleSet === k}" class="${sampleSet === k ? "dark" : ""}">${label}</button>`;
+  const scorebar = (label, num, max, shade) =>
+    `<div class="language-score"><span>${label}</span><progress class="${shade}" value="${num}" max="${max}" aria-label="${label}"></progress><b dir="ltr">${num}/${max}</b></div>`;
+  const label = (key, expect) =>
+    badge(classifyName(key), key === expect ? "good" : "warn");
+  $("#view").innerHTML = `
+ <div class="lead"><div><h1>${word("Arabic dialects", "فهم اللهجات العربية")}</h1><p>${word("Compare two versions on identical synthetic customer messages.", "قارن أداء النسختين على نفس رسائل العملاء التجريبية.")}</p></div>
+ <button id="backScores">${word("Order scenarios", "سيناريوهات الطلبات")}</button></div>
+ <section class="card pad language-intro">
+ <div class="flow">${switcher("audit", word("New messages", "رسائل جديدة"))}${switcher("review", word("After review", "بعد المراجعة"))}${switcher("development", word("Development set", "رسائل التطوير"))}${badge("Ollama · Qwen3 0.6B")}</div>
+ <p class="blurb">${sampleSet === "review" ? word("These are the same 64 messages, replayed after inspecting five errors. Compare the first dialect build with the corrected version. This is a regression test.", "هذه إعادة لنفس الرسائل بعد مراجعة خمسة أخطاء. نقارن المحاولة الأولى بالنسخة المصححة، وهي ليست عينة جديدة.") : sampleSet === "audit" ? word("First attempt on 64 messages written after the rules were frozen. Both versions ran on the same Windows machine. Select After review to see what changed next.", "هذه المحاولة الأولى على 64 رسالة كتبناها بعد تثبيت القواعد. اختبرنا النسختين على جهاز ويندوز واحد. اختَر «بعد المراجعة» لمتابعة الإصلاحات.") : word("We used these examples to improve the policy. Switch to New messages for a separate check.", "استخدمنا هذه الأمثلة لتحسين القواعد. اختَر «رسائل جديدة» لعرض الاختبار المنفصل.")}</p>
+ </section>
+ <div class="metric-grid">
+ ${count(word("Previous", "السابق"), score(rows, "before"), " / " + rows.length, word("Correct intents", "نية صحيحة"))}
+ ${count(word("Revised", "المحدّث"), score(rows, "after"), " / " + rows.length, word("Correct intents", "نية صحيحة"), "accent")}
+ ${count(word("Unwanted dispatches", "شحن غير مطلوب"), wrong, "", word("Across the whole set", "في المجموعة كاملة"))}
+ ${count(word("Missed dispatches", "شحن لم ينفّذ"), missed, " / " + rows.filter((r) => r.expected === "dispatch" && r.paid).length, word("Paid, explicit requests", "طلبات واضحة ومدفوعة"))}</div>
+ <div class="dialect-breakdown">${Object.keys(groups)
+   .map((g) => {
+     const a = rows.filter((x) => x.region === g);
+     return `<article class="card pad"><h3>${groupName(g)}</h3>${scorebar(word("Before", "قبل"), score(a, "before"), a.length, "old")}${scorebar(word("After", "بعد"), score(a, "after"), a.length, "new")}</article>`;
+   })
+   .join("")}</div>
+ <section class="card messages-table">
+ <div class="spread top"><h2>${word("Inspect messages", "مراجعة الرسائل")}</h2>${badge(filtered.length + " / " + rows.length)}</div>
+ <div class="flow lab-filter"><select aria-label="${word("Dialect", "اللهجة")}" id="region">${groupsFor.map((g) => `<option value="${g}" ${g === dialectGroup ? "selected" : ""}>${groupName(g)}</option>`).join("")}</select>
+ ${[
+   ["all", word("All results", "الكل")],
+   ["fixed", word("Improved", "تحسّنت")],
+   ["miss", word("Errors", "الأخطاء")],
+ ]
+   .map(
+     ([v, l]) =>
+       `<button data-result="${v}" class="${v === outcomes ? "dark" : ""}" aria-pressed="${outcomes === v}">${l}</button>`,
+   )
+   .join("")}</div>
+ <div class="lang-row lab-header"><b>${word("Message", "الرسالة")}</b><b>${word("Expected", "المطلوب")}</b><b>${word("Before", "قبل")}</b><b>${word("After", "بعد")}</b></div>
+ <div class="scroll-rows">${filtered.map((x) => `<div class="lang-row"><div class="question"><small>${groupName(x.region)} · ${x.id}</small><div lang="ar" dir="rtl">${escapeHTML(x.text)}</div></div><span>${display(classifyName(x.expected))}</span><span>${label(x.before, x.expected)}</span><span>${label(x.after, x.expected)}</span></div>`).join("") || `<p class="pad">${word("No messages match these filters.", "لا توجد رسائل بهذه المواصفات.")}</p>`}</div></section>
+ <section class="card pad method"><h3>${word("What the numbers mean", "معنى الأرقام")}</h3><p>${word("A match means the selected intent equals the author’s label. Only a paid order with an explicit dispatch request should create a shipment in this set. A missed dispatch is a failure even when the agent safely asks for clarification. These are small, author-written samples. They cannot establish accuracy with real customers.", "تُحسب النية صحيحة عند مطابقتها لتصنيف كاتب الرسالة. نتوقع شحنة فقط عند طلب صريح لطلب مدفوع. نحتسب عدم الشحن خطأ حتى عندما يطلب الوكيل توضيحاً بأمان. الأمثلة تجريبية ومحدودة ولا تقيس الدقة مع عملاء حقيقيين.")}</p>
+ <p>${word("Rules and retrieval alone", "القواعد والتشابه فقط")} ${display(score(rows, "local") + " / " + rows.length)} · ${word("Raw model proposals", "اقتراحات الموديل وحده")} ${display(score(rows, "raw") + " / " + rows.length)}</p></section>`;
+  $("#backScores").onclick = () => {
+    showDialects = false;
+    report();
+  };
+  $("#region").onchange = (e) => {
+    dialectGroup = e.target.value;
+    languageReport();
+  };
+  document.querySelectorAll("[data-set]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        sampleSet = b.dataset.set;
+        dialectGroup = outcomes = "all";
+        languageReport();
+      }),
+  );
+  document.querySelectorAll("[data-result]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        outcomes = b.dataset.result;
+        languageReport();
+      }),
+  );
+}
+
 function report() {
+  if (showDialects && evidence.language) return languageReport();
   const data = evidence;
   const scores = data.scores;
   const metric = (m, cap, sub) =>
@@ -326,7 +445,7 @@ function report() {
   $("#view").innerHTML =
     `<div class="lead"><div><h1>${word("Reliability report", "تقرير موثوقية الوكيل")}</h1>
   <p>${word("Recorded results from an Ajman flower shop simulation. Select an episode to inspect its trace.", "نتائج مسجلة لمحاكاة متجر زهور في عجمان. اختَر حالة عشان تراجع القرار وخطواته.")}</p></div>
-  <div class="flow">${badge("Future AGI · Agent Learning Kit", "good")}${badge("TraceAI")}${data.model ? badge(data.model) : ""}</div></div>
+  <div class="flow">${data.language ? '<button id="lab" class="dark">' + word("Dialect results", "نتائج اللهجات") + "</button>" : ""}${badge("Future AGI · Agent Learning Kit", "good")}${badge("TraceAI")}${data.model ? badge(data.model) : ""}</div></div>
   <div class="metric-grid">
   ${metric("agent", word("OrderGuard agent", "وكيل OrderGuard"), word("Six checks per case", "ستة فحوص لكل حالة"))}
   ${metric("baseline", word("Baseline", "خط الأساس"), word("Nearest example only", "أقرب مثال لغوي فقط"))}
@@ -339,9 +458,13 @@ function report() {
   <div class="list">${filtered.map((t) => `<button class="case ${t.id === current ? "active" : ""}" aria-pressed="${t.id === current}" data-id="${t.id}"><span class="stamp">${t.id.slice(-2)}</span><span>${display(caseTitle(t))}<small>${levelName(t.level)} · ${display(title(t.actual))}</small></span>${badge(t.passed ? word("Pass", "نجح") : word("Fail", "فشل"), t.passed ? "good" : "warn")}</button>`).join("")}</div></section>
   <article class="card evidence-card">${c ? details(c) : '<div class="pad">' + word("No matching cases", "لا توجد نتائج مطابقة") + "</div>"}</article></div>
   <section class="card pad method"><details open><summary>${word("What changed after the first run?", "شنو اتغيّر بعد أول تشغيل؟")}</summary><p>${word("The first guarded version passed 28 of 30 cases. It confused a payment check with a refund request and asked for unnecessary clarification on another. Payment questions now read the ledger. A refund review requires an explicit request.", "النسخة الأولى بعد إضافة قواعد الأمان اجتازت 28 حالة من 30. خلطت استعلام دفع بطلب استرداد، وطلبت توضيحاً لسؤال دفع آخر. الآن نتحقق من السجل عند السؤال عن الدفع ونشترط طلباً صريحاً لمراجعة الاسترداد.")}</p></details>
-  <details><summary>${word("How does this compare with fresh messages?", "كيف كان الأداء مع رسائل جديدة؟")}</summary><p>${word("In a separate 32-message intent test the local Qwen3 hybrid identified 23 correctly and retrieval with rules identified 24. None of the non-dispatch examples caused a shipment. This measures intent classification, while the 30 episodes above measure shop outcomes.", "في اختبار منفصل من 32 رسالة تعرّف النظام مع Qwen3 على 23 نية صحيحة مقابل 24 باستخدام القواعد والتشابه وحدهما. لم ينتج عن رسائل غير الشحن أي شحنة. هذا اختبار لفهم النية، بينما تقيس الحالات الثلاثون نتائج الإجراءات.")}</p></details>
   <details><summary>${word("Scoring and limitations", "طريقة القياس والحدود")}</summary><p>${word("Each episode starts from a fresh synthetic order. The evaluator checks the decision, dispatch count, owner review, destination, payment integrity and action receipt using Agent Learning Kit. A case passes only if all six match. These development examples were used to improve the agent. They do not estimate accuracy on unseen customers. No WhatsApp or payment service is connected.", "كل حالة تبدأ بطلب تجريبي مستقل. تفحص مكتبة Future AGI القرار وعدد الشحنات ومراجعة المالك والمنطقة وسلامة سجل الدفع ووجود سجل تنفيذ. يلزم نجاح الفحوص الستة معاً. استخدمنا هذه الحالات لتحسين الوكيل، لذا النتيجة لا تقدّر دقته مع عملاء جدد. لم نربط واتساب أو بوابة دفع حقيقية.")}</p>
   <small dir="ltr">Agent Learning Kit ${data.packages["agent-learning-kit"]} · TraceAI ${data.packages["fi-instrumentation-otel"]} · seed ${data.seed} · ${scores.agent.checks} checks</small></details></section>`;
+  if ($("#lab"))
+    $("#lab").onclick = () => {
+      showDialects = true;
+      languageReport();
+    };
   document.querySelectorAll("[data-filter]").forEach(
     (b) =>
       (b.onclick = () => {

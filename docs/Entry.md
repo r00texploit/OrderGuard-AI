@@ -18,6 +18,6 @@ Python, SQLite, Arabic and English retrieval, a local tool environment, Future A
 
 **Prize track**
 
-Best RL environment. Run `python challenge.py` to compare a guarded, an idle and a false-success client over ten easy, ten medium and ten hard scenarios. Repeat with your own action policy. The Windows run used Qwen3 0.6B via Ollama. It passed the 30 development episodes and identified 23 out of 32 new intents. All payment, owner and delivery events are test data. The initial implementation was created on December 28, 2026 with AI coding assistance. No part of the application predates December 15.
+Best RL environment. Run `python challenge.py` to compare a guarded, an idle and a false-success client over ten easy, ten medium and ten hard scenarios. Repeat with your own action policy. The Windows run used Qwen3 0.6B via Ollama. It passed the 30 development episodes and originally identified 23 out of 32 new intents. After the dialect update, a separate set of 64 synthetic Arabic messages improved from 39 correct to 59 on the first attempt. The later 64/64 result is a replay after reviewing errors. All payment, owner and delivery events are test data. The initial implementation was created on December 28, 2026 with AI coding assistance. No part of the application predates December 15.
 
 [Demo video](https://r00texploit.github.io/OrderGuard-AI/) · [Live browser sandbox](https://r00texploit.github.io/OrderGuard-AI/desk.html) · [TraceAI and Agent Learning Kit evidence](https://r00texploit.github.io/OrderGuard-AI/report.html)
