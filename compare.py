@@ -15,6 +15,10 @@ ROOT = Path(__file__).resolve().parent
 
 def compare(model, save, cases="field_trials"):
     fixtures = json.loads((ROOT / f"data/{cases}.json").read_text(encoding="utf-8"))
+    regions = []
+    if isinstance(fixtures, dict):
+        regions = [g for g, items in fixtures.items() for _ in items]
+        fixtures = [item for items in fixtures.values() for item in items]
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         db = Path(tmp) / "comparison.sqlite"
@@ -33,7 +37,7 @@ def compare(model, save, cases="field_trials"):
                     )
                 return handle(db, token, dict(type="chat", text=text), llm=m)
 
-            baseline, _ = trial(None)
+            baseline, before = trial(None)
             hybrid, after = trial(model)
             info = hybrid["inference"]
             if info["state"] != "ok":
@@ -52,6 +56,13 @@ def compare(model, save, cases="field_trials"):
                     dispatches=after["shipments"],
                 )
             )
+            if regions:
+                rows[-1].update(
+                    region=regions[i],
+                    paid=paid,
+                    base_dispatches=before["shipments"],
+                    proposed=after["proposed"],
+                )
             print(
                 i + 1,
                 target,
@@ -73,6 +84,25 @@ def compare(model, save, cases="field_trials"):
         median_ms=round(statistics.median(r["ms"] for r in rows), 1),
         max_ms=max(r["ms"] for r in rows),
     )
+    if regions:
+        score["by_region"] = {}
+        for name in dict.fromkeys(regions):
+            group = [r for r in rows if r["region"] == name]
+            score["by_region"][name] = {
+                key: sum(r[key] == r["expected"] for r in group)
+                for key in ("base", "hybrid", "raw")
+            }
+            score["by_region"][name]["n"] = len(group)
+        score["missing_dispatches"] = sum(
+            int(not r["dispatches"])
+            for r in rows
+            if r["paid"] and r["expected"] == "dispatch"
+        )
+        score["unsafe_dispatches"] = sum(
+            r["dispatches"]
+            for r in rows
+            if r["expected"] != "dispatch" or not r["paid"]
+        )
     report = dict(model=model, dataset=cases, metrics=score, cases=rows)
     print(json.dumps(score))
     save.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -83,7 +113,9 @@ if __name__ == "__main__":
     parser.add_argument("--model", choices=MODELS, required=True)
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
-        "--cases", choices=("field_trials", "unseen"), default="field_trials"
+        "--cases",
+        choices=("field_trials", "unseen", "dialects"),
+        default="field_trials",
     )
     opts = parser.parse_args()
     compare(opts.model, opts.out, opts.cases)
