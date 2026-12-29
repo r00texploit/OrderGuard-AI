@@ -113,3 +113,23 @@ class ModelTrials(unittest.TestCase):
         result["cases"][0]["paid"] = not result["cases"][0]["paid"]
         with self.assertRaises(ValueError):
             trials.attach_policy(study, result)
+
+    def test_latency_excludes_requests_routed_without_an_llm(self):
+        rows = [
+            dict(
+                base="clarify",
+                raw=None,
+                hybrid="clarify",
+                expected="clarify",
+                region="Gulf",
+                paid=True,
+                dispatches=0,
+                ms=None,
+            )
+            for _ in range(48)
+        ]
+        self.assertEqual(trials.measures(rows)["calls"], 0)
+        for i, r in enumerate(rows[:23]):
+            r.update(ms=i + 1, raw="clarify")
+        m = trials.measures(rows)
+        self.assertEqual((m["calls"], m["median_ms"], m["p95_ms"]), (23, 12, 22))

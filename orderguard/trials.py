@@ -50,7 +50,7 @@ def measures(rows, *, timed=True):
         result.update(
             {
                 "median_ms": round(statistics.median(durations), 1),
-                "p95_ms": durations[math.ceil(len(rows) * 0.95) - 1],
+                "p95_ms": durations[math.ceil(len(durations) * 0.95) - 1],
                 "max_ms": max(durations),
             }
         )
