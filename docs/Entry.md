@@ -1,4 +1,4 @@
-# Future AGI Hacks entry draft
+# Future AGI Hacks entry notes
 
 **Project** OrderGuard AI
 
@@ -16,8 +16,8 @@ A language match proposes intent. Only shop tools establish payment and dispatch
 
 Python, SQLite, Arabic and English retrieval, a local tool environment, Future AGI Agent Learning Kit and TraceAI. A first guarded run passed 28 out of 30 development cases. After correcting payment routing, all 30 passed. The idle and claim-only controls each completed zero cases. The competition should also test new messages.
 
-**Preparation before submission**
+**Prize track**
 
-- Recheck the organizers' final prize categories. Problem statement 01 and the provisional environment prize are separate choices.
-- Confirm a public code repository and its clean installation. No external publication is part of this draft.
-- Include the demo URL and evidence of local tracing and evaluation. Disclose synthetic services and any pre-existing work accurately. The initial implementation in this package was created on December 28, 2026 with AI coding assistance.
+Best RL environment. Run `python challenge.py` to compare a guarded, an idle and a false-success client over ten easy, ten medium and ten hard scenarios. Repeat with your own action policy. The Windows run used Qwen3 0.6B via Ollama. It passed the 30 development episodes and identified 23 out of 32 new intents. All payment, owner and delivery events are test data. The initial implementation was created on December 28, 2026 with AI coding assistance. No part of the application predates December 15.
+
+[Demo video](https://r00texploit.github.io/OrderGuard-AI/) · [Live browser sandbox](https://r00texploit.github.io/OrderGuard-AI/desk.html) · [TraceAI and Agent Learning Kit evidence](https://r00texploit.github.io/OrderGuard-AI/report.html)
