@@ -67,10 +67,11 @@ def run(out, dataset, model):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--desktop", action="store_true")
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--split", choices=("select", "confirm"), required=True)
     parser.add_argument("--models", nargs="+", choices=MODELS, required=True)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     for name in args.models:
-        run(args.out, "model_" + args.split, name)
+        run(args.out, ("desktop_" if args.desktop else "model_") + args.split, name)

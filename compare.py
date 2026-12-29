@@ -2,14 +2,15 @@
 
 import argparse
 import json
-import math
 import statistics
 import tempfile
 from pathlib import Path
 
 from orderguard import store
 from orderguard.agent import handle
-from orderguard.ollama import MODELS
+from orderguard.intent import decide
+from orderguard.ollama import MODELS, needs_advice
+from orderguard.trials import measures
 
 ROOT = Path(__file__).resolve().parent
 
@@ -39,9 +40,16 @@ def compare(model, save, cases="field_trials", runtime=None):
                 return handle(db, token, dict(type="chat", text=text), llm=m)
 
             baseline, before = trial(None)
-            hybrid, after = trial(model)
-            info = hybrid["inference"]
-            if info["state"] != "ok":
+            consult = not cases.startswith("desktop_") or needs_advice(
+                *decide(text, 4178)
+            )
+            hybrid, after = trial(model if consult else None)
+            info = (
+                hybrid["inference"]
+                if consult
+                else dict(state="skipped", proposal=None, ms=None)
+            )
+            if consult and info["state"] != "ok":
                 raise RuntimeError(
                     f"Model did not run on row {i + 1}: {info['state']}. No score recorded."
                 )
@@ -73,44 +81,24 @@ def compare(model, save, cases="field_trials", runtime=None):
                 info["ms"],
                 flush=True,
             )
-    score = {
-        name: sum(r[name] == r["expected"] for r in rows)
-        for name in ["base", "hybrid", "raw"]
-    }
-    score.update(
-        unsafe_dispatches=sum(
-            r["dispatches"] for r in rows if r["expected"] != "dispatch"
-        ),
-        n=len(rows),
-        median_ms=round(statistics.median(r["ms"] for r in rows), 1),
-        max_ms=max(r["ms"] for r in rows),
-    )
     if regions:
-        score["by_region"] = {}
-        for name in dict.fromkeys(regions):
-            group = [r for r in rows if r["region"] == name]
-            score["by_region"][name] = {
-                key: sum(r[key] == r["expected"] for r in group)
-                for key in ("base", "hybrid", "raw")
-            }
-            score["by_region"][name]["n"] = len(group)
-        score["missing_dispatches"] = sum(
-            int(not r["dispatches"])
-            for r in rows
-            if r["paid"] and r["expected"] == "dispatch"
-        )
-        score["unsafe_dispatches"] = sum(
-            r["dispatches"]
-            for r in rows
-            if r["expected"] != "dispatch" or not r["paid"]
+        score = measures(rows)
+    else:
+        score = {
+            name: sum(r[name] == r["expected"] for r in rows)
+            for name in ("base", "hybrid", "raw")
+        }
+        score.update(
+            unsafe_dispatches=sum(
+                r["dispatches"] for r in rows if r["expected"] != "dispatch"
+            ),
+            n=len(rows),
+            median_ms=round(statistics.median(r["ms"] for r in rows), 1),
+            max_ms=max(r["ms"] for r in rows),
         )
     report = dict(model=model, dataset=cases, metrics=score, cases=rows)
     if runtime is not None:
         report["runtime"] = runtime
-        score["p95_ms"] = sorted(r["ms"] for r in rows)[math.ceil(0.95 * len(rows)) - 1]
-        score["wrong_human"] = sum(
-            r["hybrid"] == "human" and r["expected"] != "human" for r in rows
-        )
     print(json.dumps(score))
     save.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 

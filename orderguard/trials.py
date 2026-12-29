@@ -42,7 +42,11 @@ def measures(rows, *, timed=True):
         ),
     }
     if timed:
-        durations = sorted(r["ms"] for r in rows)
+        durations = sorted(r["ms"] for r in rows if r["ms"] is not None)
+        if len(durations) != len(rows):
+            result["calls"] = len(durations)
+        if not durations:
+            return result | {"median_ms": 0, "p95_ms": 0, "max_ms": 0}
         result.update(
             {
                 "median_ms": round(statistics.median(durations), 1),
@@ -53,8 +57,8 @@ def measures(rows, *, timed=True):
     return result
 
 
-def load_split(split, models, directory=ROOT / "reports"):
-    dataset = "model_" + split
+def load_split(split, models, directory=ROOT / "reports", prefix="model"):
+    dataset = prefix + "_" + split
     groups = read(ROOT / "data" / (dataset + ".json"))
     per_group = {"select": 12, "confirm": 8}[split]
     if len(groups) != 4 or any(len(g) != per_group for g in groups.values()):
@@ -76,12 +80,21 @@ def load_split(split, models, directory=ROOT / "reports"):
                 row[k] != prompt[k] for k in ("region", "expected", "paid", "index")
             ):
                 raise ValueError("Mismatched trial")
-            if (
-                row["raw"] not in LABELS
-                or row["ms"] <= 0
-                or row["dispatches"] not in (0, 1)
-            ):
+            called = row["raw"] is not None
+            if prefix == "desktop":
+                if prompt.setdefault("consult", called) != called:
+                    raise ValueError("Different subsets sent to the model")
+            if not called:
+                if (
+                    prefix != "desktop"
+                    or row["ms"] is not None
+                    or row["hybrid"] != row["base"]
+                ):
+                    raise ValueError("Bad skipped row")
+            elif row["raw"] not in LABELS or row["ms"] <= 0:
                 raise ValueError("Invalid model trial")
+            if row["dispatches"] not in (0, 1):
+                raise ValueError("Invalid dispatch count")
             if prompt.setdefault("base", row["base"]) != row["base"]:
                 raise ValueError("Different control predictions")
         if run["metrics"] != measures(rows):
@@ -124,10 +137,12 @@ def choose(runs):
     )["model"]
 
 
-def comparison(directory=ROOT / "reports"):
-    select = load_split("select", MODELS, directory)
+def comparison(directory=ROOT / "reports", prefix="model"):
+    select = load_split("select", MODELS, directory, prefix)
     pick = choose(select["runs"])
-    confirm = load_split("confirm", list(dict.fromkeys((INCUMBENT, pick))), directory)
+    confirm = load_split(
+        "confirm", list(dict.fromkeys((INCUMBENT, pick))), directory, prefix
+    )
     for run in confirm["runs"]:
         selection = next(r for r in select["runs"] if r["model"] == run["model"])
         if run["runtime"]["digest"] != selection["runtime"]["digest"]:
