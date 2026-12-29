@@ -96,6 +96,11 @@ def classify(message, model, timeout=20):
     return output
 
 
+def needs_advice(intent, evidence):
+    """A local proposal can affect only an unresolved, low-confidence message."""
+    return intent == "clarify" and bool(evidence.get("uncertain"))
+
+
 def combine(intent, model, suggestion):
     """Allow narrow semantic corrections, while keeping all writes behind explicit shop policy."""
     if suggestion.get("state") != "ok":
@@ -103,10 +108,6 @@ def combine(intent, model, suggestion):
     predicted = suggestion["proposal"]
     # Never let a model override a resolved intent or a deliberate refusal.
     # For a low-confidence utterance it may request a read or ask for a person.
-    if (
-        intent == "clarify"
-        and model.get("uncertain")
-        and predicted in ("status", "payment", "human")
-    ):
+    if needs_advice(intent, model) and predicted in ("status", "payment", "human"):
         return predicted
     return intent
