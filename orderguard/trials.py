@@ -140,3 +140,39 @@ def comparison(directory=ROOT / "reports"):
         incumbent=INCUMBENT,
         deployed=pick if approved else INCUMBENT,
     )
+
+
+def attach_policy(study, result):
+    """Keep the cached language replay separate from measured inference runs."""
+    if result["model"] != study["deployed"] or result["source"] != "saved-proposals":
+        raise ValueError("Unexpected policy source")
+    split = study["confirm"]
+    previous = next(r for r in split["runs"] if r["model"] == study["deployed"])
+    if result["metrics"] != measures(result["cases"], timed=False):
+        raise ValueError("Incorrect replay metrics")
+    prompts, rows = [], []
+    for p, old, new in zip(
+        split["prompts"], previous["rows"], result["cases"], strict=True
+    ):
+        if (
+            any(p[k] != new[k] for k in ("index", "region", "expected", "paid"))
+            or old["raw"] != new["raw"]
+            or old["hybrid"] != new["previous"]
+        ):
+            raise ValueError("Replay inputs changed")
+        prompts.append({**p, "base": new["base"]})
+        rows.append(
+            {k: new[k] for k in ("raw", "hybrid", "dispatches", "previous", "consult")}
+        )
+    study["policy"] = {
+        "prompts": prompts,
+        "runs": [
+            {
+                "model": result["model"],
+                "metrics": result["metrics"],
+                "runtime": previous["runtime"],
+                "rows": rows,
+            }
+        ],
+        "approved": result["approved"],
+    }

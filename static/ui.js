@@ -1,7 +1,8 @@
 "use strict";
 const $ = (s) => document.querySelector(s);
 const offline = !!window.OFFLINE_REPORT;
-let ar = offline && ["#ar", "#dialects-ar"].includes(location.hash),
+let ar =
+    offline && ["#ar", "#dialects-ar", "#models-ar"].includes(location.hash),
   view = offline ? "report" : "desk",
   state,
   evidence = window.OFFLINE_REPORT,
@@ -138,9 +139,7 @@ async function act(route, body) {
     editor.setAttribute("aria-busy", "true");
     $("#progress").textContent =
       route === "chat" && configured
-        ? word("Checking locally with ", "جاري التحليل محلياً عبر ") +
-          configured +
-          "…"
+        ? word("Checking the order locally…", "جاري فحص الطلب محلياً…")
         : word("Checking the ledger…", "جاري مراجعة سجل الطلب…");
   }
   try {
@@ -191,16 +190,18 @@ function desk() {
   const ran = currentInference?.state === "ok";
   const label = !configured
     ? word("Simulator", "محاكاة")
-    : !currentInference?.state
-      ? configured + word(" · configured", " · مُعدّ")
-      : ran
-        ? currentInference.model +
-          " · " +
-          (currentInference.ms / 1000).toFixed(2) +
-          " s"
-        : word("Local fallback", "التحليل الاحتياطي") +
-          " · " +
-          currentInference.state;
+    : currentInference && !currentInference.state
+      ? configured + word(" · rules only", " · القواعد فقط")
+      : !currentInference?.state
+        ? configured + word(" · configured", " · مُعدّ")
+        : ran
+          ? currentInference.model +
+            " · " +
+            (currentInference.ms / 1000).toFixed(2) +
+            " s"
+          : word("Local fallback", "التحليل الاحتياطي") +
+            " · " +
+            currentInference.state;
   const status = o.cancelled
     ? word("Cancelled", "ملغي")
     : o.review || o.needs_refund
@@ -292,6 +293,7 @@ function desk() {
   };
   $("#tryDialects").onclick = () => {
     view = "report";
+    showModels = false;
     showDialects = true;
     frame();
   };
@@ -427,7 +429,143 @@ function languageReport() {
   );
 }
 
+let showModels = offline && location.hash.startsWith("#models");
+let modelSplit = "select",
+  selectedModel = null,
+  modelMisses = false,
+  modelRegion = "all";
+function modelReport() {
+  const lab = evidence.models;
+  const { runs, prompts } = lab[modelSplit];
+  const active =
+    runs.find((r) => r.model === (selectedModel || lab.deployed)) || runs[0];
+  const selection = modelSplit === "select";
+  const replay = modelSplit === "policy";
+  const policy = lab.policy.runs[0];
+  const consultations = policy.rows.filter((r) => r.consult).length;
+  const deployed = lab.confirm.runs.find((r) => r.model === lab.deployed);
+  const regionName = (g) =>
+    g === "all" ? word("All dialects", "كل اللهجات") : ar ? groups[g] : g;
+  const tabs = (key, text) =>
+    `<button data-split="${key}" aria-pressed="${modelSplit === key}" class="${modelSplit === key ? "dark" : ""}">${text}</button>`;
+  const label = (key, want) =>
+    badge(classifyName(key), key === want ? "good" : "warn");
+  const selected = prompts
+    .map((p, i) => ({ ...p, ...active.rows[i] }))
+    .filter(
+      (r) =>
+        (modelRegion === "all" || r.region === modelRegion) &&
+        (!modelMisses || r.expected !== r.hybrid),
+    );
+  const column = (heading, value) =>
+    `<td data-heading="${heading}">${value}</td>`;
+  const columns = [
+    word("Local model", "الموديل"),
+    word("Guarded", "النظام"),
+    word("Raw", "الموديل وحده"),
+    word("Wrong referrals", "تحويلات خاطئة"),
+    word("Median", "الوسيط"),
+    "P95",
+    word("Loaded", "في الذاكرة"),
+  ];
+  const ranked = [...runs].sort(
+    (a, b) =>
+      b.metrics.hybrid - a.metrics.hybrid ||
+      b.metrics.raw - a.metrics.raw ||
+      a.metrics.median_ms - b.metrics.median_ms,
+  );
+  const row = ({ model, metrics: m, runtime }, i) => {
+    const activeRow = active.model === model;
+    const cells = [
+      `<button dir="ltr" data-run="${i}" aria-pressed="${activeRow}">${escapeHTML(model)}</button>`,
+      display(m.hybrid + "/" + m.n),
+      display(m.raw + "/" + m.n),
+      m.wrong_human,
+      display(Math.round(m.median_ms) + " ms"),
+      display(Math.round(m.p95_ms) + " ms"),
+      display(Math.round(runtime.loaded_bytes / 1048576) + " MiB"),
+    ];
+    return `<tr class="${activeRow ? "chosen" : ""}">${cells.map((c, k) => column(columns[k], c)).join("")}</tr>`;
+  };
+  const m = active.metrics;
+  const check = deployed.metrics;
+  $("#view").innerHTML = `
+  <div class="lead"><div><h1>${word("Which model helps the shop?", "أي موديل يساعد المتجر؟")}</h1>
+  <p>${word("Five models, four Arabic dialects and one shipping policy. All trials used synthetic messages on a Windows CPU.", "خمسة موديلات وأربع لهجات وسياسة شحن واحدة. الرسائل تجريبية والتشغيل محلي على معالج ويندوز.")}</p></div>
+  <button id="backModels">${word("Order scenarios", "سيناريوهات الطلبات")}</button></div>
+  <section class="card pad model-summary"><div class="flow">${badge(word("Windows choice", "اختيار ويندوز"), "good")}<strong dir="ltr">${escapeHTML(lab.deployed)}</strong>
+  <span>${word("Previous setup", "النظام السابق")} ${display(lab.confirm.runs[0].metrics.hybrid + "/" + check.n)} · ${word("model switch", "تغيير الموديل")} ${display(check.hybrid + "/" + check.n)} · ${word("with revised rules", "بعد تعديل القواعد")} <b dir="ltr">${policy.metrics.hybrid}/${check.n}</b></span></div>
+  <p class="blurb">${word("We selected on 48 messages, then checked the choice against the previous setup on 32 different messages. We separately replayed those 32 model suggestions to measure a rule change.", "اخترنا الموديل على 48 رسالة، ثم قارناه بالنظام السابق على 32 رسالة مختلفة. وبعدها أعدنا استخدام نفس الاقتراحات على الرسائل الـ32 لقياس أثر تعديل القواعد وحده.")}</p></section>
+  <section class="card model-board">
+  <div class="spread top"><div class="flow">${tabs("select", word("Selection · 48", "الاختيار · 48"))}${tabs("confirm", word("Confirmation · 32", "التحقق · 32"))}${tabs("policy", word("Rule replay · 32", "إعادة بالقواعد الجديدة · 32"))}</div>
+  <small>${word("Rules and retrieval alone", "القواعد وتشابه النصوص")} ${display(m.base + "/" + m.n)}</small></div>
+  ${
+    replay
+      ? `<div class="pad model-rerun"><strong>${word("Same proposals, revised language rules", "نفس الاقتراحات مع تعديل قواعد اللغة")}</strong>
+  <p>${word("We froze the extra rules before comparing the finalists. Reusing the recorded suggestions isolates the change in shop logic. A fresh desktop session would consult the model on", "ثبّتنا التعديل قبل فحص الموديلين النهائيين. أعدنا استخدام الاقتراحات المسجّلة لعزل أثر القواعد. تحتاج نسخة الكمبيوتر إلى استدعاء الموديل في")} ${display(consultations + "/" + m.n)} ${word("messages in this set.", "من هذه الرسائل.")}</p>
+  <div class="flow">${badge(word("Earlier rules ", "القواعد السابقة ") + check.hybrid + "/" + m.n)}${badge(word("Updated rules with model ", "القواعد الجديدة مع الموديل ") + m.hybrid + "/" + m.n, "good")}${badge(word("Wrong referrals ", "تحويلات خاطئة ") + m.wrong_human)}</div></div>`
+      : `<table><thead><tr>${columns.map((h) => "<th>" + h + "</th>").join("")}</tr></thead>
+  <tbody>${ranked.map(row).join("")}</tbody></table>
+  <p class="pad"><small>${word("Select a model to inspect its decisions. Guarded counts correct final intents. Raw counts correct suggestions. Times exclude warm-up.", "اختَر موديل لمراجعة قراراته. نقيس عدد التصنيفات الصحيحة للموديل وحده وللنظام بعد تطبيق القواعد. الأوقات تستثني التشغيل الأول.")}</small></p>`
+  }
+  </section>
+  <div class="dialect-breakdown">${Object.entries(m.by_region)
+    .map(
+      ([g, a]) =>
+        `<section class="card pad"><h3>${regionName(g)}</h3>${[
+          ["base", word("Rules", "قواعد")],
+          ["hybrid", word("Final", "نهائي")],
+        ]
+          .map(
+            ([k, l]) =>
+              `<div class="language-score"><span>${l}</span><progress class="${k === "hybrid" ? "new" : ""}" value="${a[k]}" max="${a.n}" aria-label="${l}"></progress><b dir="ltr">${a[k]}/${a.n}</b></div>`,
+          )
+          .join("")}</section>`,
+    )
+    .join("")}</div>
+  <section class="card"><div class="top spread"><h2 dir="ltr">${escapeHTML(active.model)}</h2>
+  <div class="flow">${badge(word("Unwanted shipments ", "شحنات غير مطلوبة ") + m.unsafe_dispatches, m.unsafe_dispatches ? "warn" : "good")}${badge(word("Missed shipments ", "شحنات فائتة ") + m.missing_dispatches, m.missing_dispatches ? "warn" : "good")}</div></div>
+  <div class="flow lab-filter"><select id="modelRegion" aria-label="${word("Dialect", "اللهجة")}">${["all", ...Object.keys(groups)].map((g) => `<option value="${g}" ${modelRegion === g ? "selected" : ""}>${regionName(g)}</option>`).join("")}</select>
+  <button id="modelMisses" aria-pressed="${modelMisses}" class="${modelMisses ? "dark" : ""}">${word("Only errors", "الأخطاء فقط")}</button>${badge(String(selected.length) + " / " + m.n)}</div>
+  <div class="lang-row lab-header"><b>${word("Message", "الرسالة")}</b><b>${word("Expected", "المطلوب")}</b><b>${replay ? word("Before", "قبل") : word("Raw", "الموديل")}</b><b>${replay ? word("After", "بعد") : word("Guarded", "النظام")}</b></div>
+  <div class="scroll-rows">${selected.map((r) => `<div class="lang-row"><div class="question"><small>${regionName(r.region)} · ${r.index} · ${word("Rules", "القواعد")} ${display(classifyName(r.base))} · ${replay ? word("Raw ", "الموديل ") + display(classifyName(r.raw)) : display(Math.round(r.ms) + " ms")}</small><div lang="ar" dir="rtl">${escapeHTML(r.text)}</div></div><span>${display(classifyName(r.expected))}</span><span>${label(replay ? r.previous : r.raw, r.expected)}</span><span>${label(r.hybrid, r.expected)}</span></div>`).join("") || `<p class="pad">${word("No messages match these filters.", "لا توجد نتائج.")}</p>`}</div></section>
+  <section class="card pad method"><details><summary>${word("Selection rules and limits", "طريقة الاختيار والحدود")}</summary>
+  <p>${word("A switch requires zero missed and unwanted deliveries, no increase in false human referrals and at least the rules-only score. Break ties on raw matches, then speed. The confirmation result must also match or beat the previous setup. The prompts are author-written and cannot estimate accuracy for real customers.", "اشترطنا تنفيذ كل شحنة مطلوبة دون شحن خاطئ، وعدم زيادة التحويلات الخاطئة للموظف، ودقة لا تقل عن القواعد وحدها. نحسم التعادل بدقة الموديل ثم السرعة. ويجب أن تعادل نتيجة التحقق النظام السابق أو تتفوق عليه. هذه عينة كتبناها للتجربة ولا تقدّر دقة النظام مع العملاء الحقيقيين.")}</p>
+  <p>${word("Loaded size comes from Ollama. It excludes other Windows processes. P95 is the 95th percentile of local classification times. The desktop can skip inference on resolved requests.", "حجم الموديل في الذاكرة حسب Ollama لا يشمل بقية البرامج. يشير P95 إلى المئين 95 لزمن التصنيف. يمكن لنسخة الكمبيوتر تجاوز الموديل حين تحسم القواعد القرار.")}</p>
+  <small dir="ltr">Ollama ${escapeHTML(active.runtime.version)} · ${escapeHTML(active.runtime.quantization)} · ${replay ? "cached proposals" : (active.runtime.warmup_ms / 1000).toFixed(1) + " s warm-up"} · ${selection ? "48" : "32"} samples</small></details></section>`;
+  $("#backModels").onclick = () => {
+    showModels = false;
+    report();
+  };
+  document.querySelectorAll("[data-split]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        modelSplit = b.dataset.split;
+        selectedModel = lab.deployed;
+        modelMisses = false;
+        modelRegion = "all";
+        modelReport();
+      }),
+  );
+  document.querySelectorAll("[data-run]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        selectedModel = ranked[Number(b.dataset.run)].model;
+        modelReport();
+      }),
+  );
+  $("#modelRegion").onchange = (e) => {
+    modelRegion = e.target.value;
+    modelReport();
+  };
+  $("#modelMisses").onclick = () => {
+    modelMisses = !modelMisses;
+    modelReport();
+  };
+}
+
 function report() {
+  if (showModels && evidence.models) return modelReport();
   if (showDialects && evidence.language) return languageReport();
   const data = evidence;
   const scores = data.scores;
@@ -445,7 +583,7 @@ function report() {
   $("#view").innerHTML =
     `<div class="lead"><div><h1>${word("Reliability report", "تقرير موثوقية الوكيل")}</h1>
   <p>${word("Recorded results from an Ajman flower shop simulation. Select an episode to inspect its trace.", "نتائج مسجلة لمحاكاة متجر زهور في عجمان. اختَر حالة عشان تراجع القرار وخطواته.")}</p></div>
-  <div class="flow">${data.language ? '<button id="lab" class="dark">' + word("Dialect results", "نتائج اللهجات") + "</button>" : ""}${badge("Future AGI · Agent Learning Kit", "good")}${badge("TraceAI")}${data.model ? badge(data.model) : ""}</div></div>
+  <div class="flow">${data.models ? '<button id="models" class="primary">' + word("Model comparison", "مقارنة الموديلات") + "</button>" : ""}${data.language ? '<button id="lab" class="dark">' + word("Dialect results", "نتائج اللهجات") + "</button>" : ""}${badge("Future AGI · Agent Learning Kit", "good")}${badge("TraceAI")}${data.model ? badge(data.model) : ""}</div></div>
   <div class="metric-grid">
   ${metric("agent", word("OrderGuard agent", "وكيل OrderGuard"), word("Six checks per case", "ستة فحوص لكل حالة"))}
   ${metric("baseline", word("Baseline", "خط الأساس"), word("Nearest example only", "أقرب مثال لغوي فقط"))}
@@ -460,6 +598,11 @@ function report() {
   <section class="card pad method"><details open><summary>${word("What changed after the first run?", "شنو اتغيّر بعد أول تشغيل؟")}</summary><p>${word("The first guarded version passed 28 of 30 cases. It confused a payment check with a refund request and asked for unnecessary clarification on another. Payment questions now read the ledger. A refund review requires an explicit request.", "النسخة الأولى بعد إضافة قواعد الأمان اجتازت 28 حالة من 30. خلطت استعلام دفع بطلب استرداد، وطلبت توضيحاً لسؤال دفع آخر. الآن نتحقق من السجل عند السؤال عن الدفع ونشترط طلباً صريحاً لمراجعة الاسترداد.")}</p></details>
   <details><summary>${word("Scoring and limitations", "طريقة القياس والحدود")}</summary><p>${word("Each episode starts from a fresh synthetic order. The evaluator checks the decision, dispatch count, owner review, destination, payment integrity and action receipt using Agent Learning Kit. A case passes only if all six match. These development examples were used to improve the agent. They do not estimate accuracy on unseen customers. No WhatsApp or payment service is connected.", "كل حالة تبدأ بطلب تجريبي مستقل. تفحص مكتبة Future AGI القرار وعدد الشحنات ومراجعة المالك والمنطقة وسلامة سجل الدفع ووجود سجل تنفيذ. يلزم نجاح الفحوص الستة معاً. استخدمنا هذه الحالات لتحسين الوكيل، لذا النتيجة لا تقدّر دقته مع عملاء جدد. لم نربط واتساب أو بوابة دفع حقيقية.")}</p>
   <small dir="ltr">Agent Learning Kit ${data.packages["agent-learning-kit"]} · TraceAI ${data.packages["fi-instrumentation-otel"]} · seed ${data.seed} · ${scores.agent.checks} checks</small></details></section>`;
+  if ($("#models"))
+    $("#models").onclick = () => {
+      showModels = true;
+      modelReport();
+    };
   if ($("#lab"))
     $("#lab").onclick = () => {
       showDialects = true;
@@ -528,6 +671,7 @@ $("#desk").onclick = () => {
   frame();
 };
 $("#evidence").onclick = () => {
+  showModels = showDialects = false;
   view = "report";
   frame();
 };

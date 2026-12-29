@@ -12,7 +12,8 @@ from pathlib import Path
 from orderguard import store
 from orderguard.agent import handle, snapshot
 from orderguard.evidence import dashboard
-from orderguard.ollama import MODELS
+from orderguard.intent import decide
+from orderguard.ollama import MODELS, needs_advice
 from orderguard.trace import trace_installed
 
 ROOT = Path(__file__).resolve().parent
@@ -134,9 +135,13 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 return self.send({"error": "Not found"}, 404)
             command["lang"] = data.get("lang", "en")
-            handle(
-                path, token, command, record=self.server.traceai, llm=self.server.llm
-            )
+            # The desktop skips inference if every possible local model answer
+            # would be discarded. Benchmarks still measure every raw proposal.
+            advisor = None
+            if self.server.llm and command["type"] == "chat":
+                if needs_advice(*decide(command["text"], order["number"])):
+                    advisor = self.server.llm
+            handle(path, token, command, record=self.server.traceai, llm=advisor)
             self.send(snapshot(path, token))
         except (TypeError, ValueError, UnicodeError):
             self.send(

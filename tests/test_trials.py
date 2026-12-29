@@ -82,3 +82,34 @@ class ModelTrials(unittest.TestCase):
         self.assertEqual(trials.choose([alt, control]), trials.INCUMBENT)
         alt["metrics"]["hybrid"] = 22
         self.assertFalse(trials.eligible(alt, control, confirmation=True))
+
+    def test_recompute_published_results(self):
+        from replay_language import replay
+
+        study = trials.comparison()
+        result = trials.read(trials.ROOT / "reports" / "model-policy.json")
+        self.assertEqual(result, replay(study))
+        trials.attach_policy(study, result)
+        self.assertTrue(result["approved"])
+        self.assertEqual(len(study["select"]["runs"]), 5)
+        self.assertEqual(study["pick"], trials.choose(study["select"]["runs"]))
+        # Every request skipped by the desktop has the same answer under
+        # all possible proposals, including one that requests a write.
+        from orderguard.intent import decide
+
+        for name in ("select", "confirm"):
+            for p in study[name]["prompts"]:
+                intent, evidence = decide(p["text"], 4178)
+                if not ollama.needs_advice(intent, evidence):
+                    for label in ollama.LABELS:
+                        suggestion = dict(state="ok", proposal=label)
+                        self.assertEqual(
+                            ollama.combine(intent, evidence, suggestion), intent
+                        )
+
+    def test_reject_mislabeled_replay(self):
+        study = trials.comparison()
+        result = trials.read(trials.ROOT / "reports" / "model-policy.json")
+        result["cases"][0]["paid"] = not result["cases"][0]["paid"]
+        with self.assertRaises(ValueError):
+            trials.attach_policy(study, result)

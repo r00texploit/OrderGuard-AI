@@ -3,6 +3,9 @@
 import json
 from pathlib import Path
 
+from .trials import attach_policy
+from .trials import comparison as model_comparison
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -56,6 +59,8 @@ def comparison(dataset, prefix, versions=("before", "after")):
 
 def dashboard():
     data = read("reports/evaluation.json")
+    data["models"] = model_comparison()
+    attach_policy(data["models"], read("reports/model-policy.json"))
     data["language"] = {
         "audit": comparison("dialect_check", "hold"),
         "development": comparison("dialects", "dialect"),

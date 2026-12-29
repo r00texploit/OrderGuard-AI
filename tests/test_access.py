@@ -4,6 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from threading import Thread
+from unittest.mock import patch
 
 from judge import judge
 from run import server
@@ -76,6 +77,29 @@ class Interfaces(unittest.TestCase):
                     self.assertEqual(
                         post("simulate", {"number": n, "mode": "valid"}).status, 400
                     )
+                    httpd.llm = "qwen3:0.6b"
+                    with patch(
+                        "orderguard.ollama.classify",
+                        return_value={
+                            "state": "ok",
+                            "model": httpd.llm,
+                            "proposal": "status",
+                        },
+                    ) as classify:
+                        for text in (
+                            "اشحن الطلب",
+                            "ما ترسل الطلب",
+                            "Can somebody take over?",
+                        ):
+                            reply = post(
+                                "chat", {"text": text, "number": n}, Cookie=cookie
+                            )
+                            current = json.loads(reply.read())
+                            self.assertEqual(current["order"]["shipments"], 0)
+                        classify.assert_called_once_with(
+                            "Can somebody take over?", httpd.llm
+                        )
+                        self.assertEqual(current["history"][-1]["intent"], "status")
                     conn.close()
                 finally:
                     httpd.shutdown()
