@@ -59,6 +59,7 @@ def comparison(dataset, prefix, versions=("before", "after")):
 
 def dashboard():
     data = read("reports/evaluation.json")
+    data["desktop"] = model_comparison(prefix="desktop")
     data["models"] = model_comparison()
     attach_policy(data["models"], read("reports/model-policy.json"))
     data["language"] = {

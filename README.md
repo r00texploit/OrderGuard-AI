@@ -1,6 +1,6 @@
 # OrderGuard AI
 
-[**Try a live order**](https://r00texploit.github.io/OrderGuard-AI/desk.html) · [**Watch the 2:12 demo**](https://r00texploit.github.io/OrderGuard-AI/) · [**Explore 30 traces**](https://r00texploit.github.io/OrderGuard-AI/report.html) · [**Dialect results**](https://r00texploit.github.io/OrderGuard-AI/report.html#dialects) · [**العربية**](docs/Quick-Start-AR.md)
+[**Try a live order**](https://r00texploit.github.io/OrderGuard-AI/desk.html) · [**Watch the 2:12 demo**](https://r00texploit.github.io/OrderGuard-AI/) · [**Explore 30 traces**](https://r00texploit.github.io/OrderGuard-AI/report.html) · [**Dialect results**](https://r00texploit.github.io/OrderGuard-AI/report.html#dialects) · [**Compare five models**](https://r00texploit.github.io/OrderGuard-AI/report.html#models) · [**العربية**](docs/Quick-Start-AR.md)
 
 > “I paid. Send the flowers.” A language model can read that message. What evidence should a shop require before it sends a courier?
 
@@ -11,6 +11,28 @@ A bilingual order assistant and a local environment for testing shop agents. The
 A duplicated dispatch can mean a lost bouquet and an extra trip. A bad address edit can send a paid order to the wrong location. Our test is whether the recorded outcome is right even if the conversation sounds convincing. No savings estimate is assumed.
 
 **Scope.** Local development prototype for Future AGI Hacks, problem statement 01, Real business problems. No live WhatsApp connection, payment provider, refund, courier or cloud tracing. All orders, prices and receipts in the demo are synthetic.
+
+## Which model helps on a Windows laptop?
+
+[Inspect both experiments, including every miss](https://r00texploit.github.io/OrderGuard-AI/report.html#models) · [Reproduction and decision rules](docs/Model-Protocol.md)
+
+We wrote **160 synthetic messages** across Sudanese, Gulf, Egyptian and Levantine Arabic in two disjoint rounds. Each had 48 selection prompts and 32 confirmation prompts. The rules, candidates and messages were fixed before scoring each round. A switch requires zero missed or unwanted shipments, no extra wrong referrals to staff and a result at least as good as the incumbent and the rules-only control on confirmation. A mistaken referral matters because it can put an order on hold.
+
+In the first experiment, Qwen3.5 0.8B got 31/48 with the old rules. It improved confirmation from 20 to 23 matches, but raised false referrals from one to two. We rejected that switch. “بشّرني عن طلبي” (give me news of my order) also exposed a separate rule error. The prefix matched “بشر” (human). We revised indirect progress, payment, gift card and staff cues **before** checking those 32 messages. [Replaying the incumbent’s recorded suggestions](reports/model-policy.json) with the revised rules produced 28/32, versus 27/32 with revised rules alone. That replay isolates a rule change on the same prompts.
+
+### Desktop release
+
+For the final round, we compared all five models again on [48 different messages](data/desktop_select.json) with the new rules. Each handled the same 23 unresolved messages. No model is called when a suggestion cannot change the result. Guarded scores include all 48 messages. Raw matches and warm timings include only calls. The control scored 26/48. Loaded size comes from Ollama and excludes the rest of Windows.
+
+| Model recording | Guarded | Raw | Wrong referrals | Median | p95 | Loaded |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [qwen3:1.7b](reports/desktop_select-qwen3-1.7b.json) | 37/48 | 13/23 | 2 | 706 ms | 833 ms | 1460 MiB |
+| [qwen2.5:1.5b](reports/desktop_select-qwen2.5-1.5b.json) | 35/48 | 12/23 | 1 | 701 ms | 974 ms | 1032 MiB |
+| [qwen3.5:0.8b](reports/desktop_select-qwen3.5-0.8b.json) | 30/48 | 9/23 | 2 | 1785 ms | 2153 ms | 514 MiB |
+| [gemma3:1b](reports/desktop_select-gemma3-1b.json) | 30/48 | 8/23 | 2 | 1976 ms | 2432 ms | 839 MiB |
+| [qwen3:0.6b](reports/desktop_select-qwen3-0.6b.json) | 28/48 | 4/23 | 3 | 427 ms | 502 ms | 634 MiB |
+
+**Windows choice** — `qwen3:1.7b`. On [32 separate confirmation messages](data/desktop_confirm.json), [the deployed setup](reports/desktop_confirm-qwen3-1.7b.json) matched **24/32**, compared with [the previous model](reports/desktop_confirm-qwen3-0.6b.json) at 23/32 under the same rules and rules alone at 19/32. It made 11 model calls, with 0 wrong referrals, 0 unwanted shipments and 0 missed shipments. On this run the unscored warm-up took 5.4 seconds. Later calls had a median of 752 ms. The switch corrected three intents and introduced two errors, a net gain of one. It still missed a refund expressed as “ردّوا لي قيمة الطلب على نفس البطاقة”. Among the 32 messages there were only three paid dispatch requests. These small samples cannot establish real-world shipping safety or dialect accuracy. Timings also depend on other work on the computer.
 
 ## What changed when customers switched dialects?
 
@@ -87,14 +109,14 @@ The browser edition uses the same Python policy in Pyodide with SQLite. Its firs
 
 ## Ollama on Windows
 
-Start Ollama, then run the following in the project folder. Launch.cmd selects the small model when the Ollama command is installed. The explicit command works across platforms.
+Start Ollama, then run the following in the project folder. Launch.cmd checks local Ollama for the selected model. If absent, it can use the original Qwen3 0.6B or continue with rules alone. It downloads nothing. The explicit command works across platforms.
 
 ```sh
-ollama pull qwen3:0.6b
-python run.py --ollama qwen3:0.6b --open
+ollama pull qwen3:1.7b
+python run.py --ollama auto --open
 ```
 
-Try “محتاج أتواصل مع مسؤول المحل”. Look for the local model name, measured time and intent in the decision trace. A missing, busy, invalid or unavailable model falls back to retrieval. A real model comparison stops on inference errors. The only model endpoint is loopback on port 11434. The 1.7B alternative uses more memory.
+Try “Can somebody take over?” to inspect the model call and “اشحن الطلب” for an explicit request handled by the rules. A missing, busy, invalid or unavailable model falls back to retrieval. A real model comparison stops on inference errors. The only model endpoint is loopback on port 11434. The full 30-episode tracing run queries the selected model on every scored turn.
 
 ### Earlier bilingual comparison
 
@@ -116,7 +138,7 @@ python compare.py --model qwen3:0.6b --cases unseen --out audit.json
 
 ## How it works
 
-- **Intent proposals.** A character and word TF-IDF nearest-neighbour classifier learns from the bilingual examples in `data/intent_examples.json`. It runs on CPU without downloads. Similarity and margin are diagnostic values. Optional Qwen3 returns one schema-constrained label. It can suggest a read or a human referral on an uncertain message. It has no authority to authorize a shipment, settle a payment, cancel or approve a review.
+- **Intent proposals.** A character and word TF-IDF nearest-neighbour classifier learns from the bilingual examples in `data/intent_examples.json`. It runs on CPU without downloads. Similarity and margin are diagnostic values. An optional local model returns one schema-constrained label. It can suggest a read or a human referral on an uncertain message. It has no authority to authorize a shipment, settle a payment, cancel or approve a review.
 - **Decision policy.** A narrow interpreter checks the linked order, explicit shipping instructions, negation, payment questions and signs of ambiguous intent. Missing information leads to clarification. The customer cannot approve a change or mark an order as paid through the chat.
 - **Shop tools.** SQLite stores payment events, open reviews, message history and dispatch intents. Transactions use a write lock. Amounts are integer fils. Both the event key and the single dispatch record are unique per sandbox. The three simulator buttons generate three distinct fixed events, making retries observable.
 - **Human review.** Changing a district or cancelling a pending order requires a matching review ID. Refunds only create follow-up work. An owner cannot silently redirect an already queued courier through the address tool.
@@ -130,7 +152,7 @@ python -m unittest discover -s tests -v
 
 The tests include concurrent callbacks, 24 concurrent shipping attempts, order isolation, stale approvals, persistence, HTTP validation, extra message variants and negative-control policies.
 
-Signed fixture tests are optional. Install the Stripe SDK before running the suite to exercise all 26 tests. The tests generate temporary secrets, check the WhatsApp payload signature and account binding, and use Stripe's SDK to verify timestamped test receipts. They reject tampered bodies, live mode, mismatched payment intents, currencies and amounts. A replayed chat message after payment cannot turn into a delivery request. These adapters run offline with no public webhook or outbound API calls.
+Signed fixture tests are optional. Install the Stripe SDK before running the suite to exercise all 35 tests. The tests generate temporary secrets, check the WhatsApp payload signature and account binding, and use Stripe's SDK to verify timestamped test receipts. They reject tampered bodies, live mode, mismatched payment intents, currencies and amounts. A replayed chat message after payment cannot turn into a delivery request. These adapters run offline with no public webhook or outbound API calls.
 
 ```sh
 python -m pip install -r requirements-hooks.txt
@@ -150,7 +172,7 @@ python -m venv .venv
 python -m pip install -r requirements-eval.txt
 python evaluate.py --seed 5393 --output reports/another-run.json
 # After pulling the optional Ollama model, regenerate the dashboard run
-python evaluate.py --ollama qwen3:0.6b
+python evaluate.py --ollama qwen3:1.7b
 python build_report.py
 python run.py --open
 ```
@@ -173,7 +195,7 @@ The initial guarded build misunderstood two payment enquiries. Case 03 ranked a 
 
 [Windows evaluation and all trace spans](reports/evaluation.json) · [Second screenshot](docs/Local-evaluation.png) · [Live trace explorer](https://r00texploit.github.io/OrderGuard-AI/report.html)
 
-![One verified payment query with the Qwen proposal, six independent checks and the local TraceAI span tree](docs/TraceAI.png)
+![One verified payment query with a recorded proposal, six independent checks and the local TraceAI span tree](docs/TraceAI.png)
 
 ## Try another policy
 

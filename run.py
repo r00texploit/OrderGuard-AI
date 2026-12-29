@@ -13,7 +13,7 @@ from orderguard import store
 from orderguard.agent import handle, snapshot
 from orderguard.evidence import dashboard
 from orderguard.intent import decide
-from orderguard.ollama import MODELS, needs_advice
+from orderguard.ollama import MODELS, installed_advisor, needs_advice
 from orderguard.trace import trace_installed
 
 ROOT = Path(__file__).resolve().parent
@@ -169,10 +169,12 @@ if __name__ == "__main__":
     args.add_argument("--no-trace", action="store_true")
     args.add_argument(
         "--ollama",
-        choices=MODELS,
+        choices=("auto", *MODELS),
         help="Use an installed local model for constrained intent proposals",
     )
     opts = args.parse_args()
+    if opts.ollama == "auto":
+        opts.ollama = installed_advisor()
     with server(opts.db, opts.port, not opts.no_trace, opts.ollama) as srv:
         url = f"http://127.0.0.1:{srv.server_port}/"
         print(

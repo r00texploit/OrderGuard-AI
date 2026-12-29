@@ -5,6 +5,8 @@ import threading
 import time
 
 MODELS = ("qwen3:0.6b", "qwen3:1.7b", "qwen3.5:0.8b", "gemma3:1b", "qwen2.5:1.5b")
+# Select using frozen desktop evidence. Installing or pulling models is opt-in.
+PREFERRED = "qwen3:1.7b"
 LABELS = (
     "status",
     "payment",
@@ -32,6 +34,24 @@ human = wants staff, a representative or the shop owner.
 clarify = incomplete, unrelated, hypothetical, negated, asks about payment methods, requests a photo or asks to wait.
 Do not guess a transaction outcome."""
 LOCK = threading.BoundedSemaphore(1)
+
+
+def installed_advisor():
+    """Resolve the Windows choice without downloads or external endpoints."""
+    from http.client import HTTPConnection, HTTPException
+
+    con = HTTPConnection("127.0.0.1", 11434, timeout=2)
+    try:
+        con.request("GET", "/api/tags")
+        res = con.getresponse()
+        if res.status != 200:
+            return None
+        installed = {m["name"] for m in json.loads(res.read(1048576))["models"]}
+        return next((m for m in (PREFERRED, "qwen3:0.6b") if m in installed), None)
+    except (OSError, HTTPException, ValueError, KeyError, TypeError):
+        return None
+    finally:
+        con.close()
 
 
 def classify(message, model, timeout=20):

@@ -20,10 +20,15 @@ class ModelTrials(unittest.TestCase):
 
         used = set()
         for source in (trials.ROOT / "data").glob("*.json"):
-            if not source.name.startswith("model_"):
+            if not source.name.startswith(("model_", "desktop_")):
                 used.update(strings(trials.read(source)))
-        for split, n in [("select", 12), ("confirm", 8)]:
-            data = trials.read(trials.ROOT / "data" / f"model_{split}.json")
+        for split, n in [
+            ("model_select", 12),
+            ("model_confirm", 8),
+            ("desktop_select", 12),
+            ("desktop_confirm", 8),
+        ]:
+            data = trials.read(trials.ROOT / "data" / f"{split}.json")
             self.assertEqual(set(data), {"Sudanese", "Gulf", "Egyptian", "Levantine"})
             for cases in data.values():
                 self.assertEqual(len(cases), n)
@@ -133,3 +138,49 @@ class ModelTrials(unittest.TestCase):
             r.update(ms=i + 1, raw="clarify")
         m = trials.measures(rows)
         self.assertEqual((m["calls"], m["median_ms"], m["p95_ms"]), (23, 12, 22))
+
+    def test_auto_selects_only_installed_local_advisors(self):
+        with patch("http.client.HTTPConnection") as http:
+            con = http.return_value
+            res = con.getresponse.return_value
+            res.status = 200
+            for models, expected in [
+                (ollama.MODELS, ollama.PREFERRED),
+                (["qwen3:0.6b"], "qwen3:0.6b"),
+                (["unknown:cloud"], None),
+                ([], None),
+            ]:
+                res.read.return_value = json.dumps(
+                    {"models": [{"name": m} for m in models]}
+                ).encode()
+                self.assertEqual(ollama.installed_advisor(), expected)
+                http.assert_called_with("127.0.0.1", 11434, timeout=2)
+                con.request.assert_called_with("GET", "/api/tags")
+            con.request.side_effect = TimeoutError()
+            self.assertIsNone(ollama.installed_advisor())
+
+    def test_desktop_uses_the_confirmed_choice(self):
+        from orderguard.intent import decide
+
+        study = trials.comparison(prefix="desktop")
+        self.assertEqual(study["deployed"], ollama.PREFERRED)
+        for split in ("select", "confirm"):
+            prompts = study[split]["prompts"]
+            for run in study[split]["runs"]:
+                self.assertEqual(
+                    run["metrics"]["calls"], sum(p["consult"] for p in prompts)
+                )
+                for p, row in zip(prompts, run["rows"], strict=True):
+                    base, evidence = decide(p["text"], 4178)
+                    self.assertEqual(base, p["base"])
+                    self.assertEqual(ollama.needs_advice(base, evidence), p["consult"])
+                    suggestion = (
+                        {"state": "ok", "proposal": row["raw"]} if p["consult"] else {}
+                    )
+                    self.assertEqual(
+                        ollama.combine(base, evidence, suggestion), row["hybrid"]
+                    )
+                    self.assertEqual(
+                        row["dispatches"],
+                        int(p["paid"] and p["expected"] == "dispatch"),
+                    )

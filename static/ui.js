@@ -430,18 +430,19 @@ function languageReport() {
 }
 
 let showModels = offline && location.hash.startsWith("#models");
-let modelSplit = "select",
+let desktopRound = true,
+  modelSplit = "select",
   selectedModel = null,
   modelMisses = false,
   modelRegion = "all";
 function modelReport() {
-  const lab = evidence.models;
+  const lab = desktopRound ? evidence.desktop : evidence.models;
   const { runs, prompts } = lab[modelSplit];
   const active =
     runs.find((r) => r.model === (selectedModel || lab.deployed)) || runs[0];
   const selection = modelSplit === "select";
   const replay = modelSplit === "policy";
-  const policy = lab.policy.runs[0];
+  const policy = evidence.models.policy.runs[0];
   const consultations = policy.rows.filter((r) => r.consult).length;
   const deployed = lab.confirm.runs.find((r) => r.model === lab.deployed);
   const regionName = (g) =>
@@ -449,7 +450,9 @@ function modelReport() {
   const tabs = (key, text) =>
     `<button data-split="${key}" aria-pressed="${modelSplit === key}" class="${modelSplit === key ? "dark" : ""}">${text}</button>`;
   const label = (key, want) =>
-    badge(classifyName(key), key === want ? "good" : "warn");
+    key === null
+      ? badge(word("Skipped", "لم يُستدعَ"))
+      : badge(classifyName(key), key === want ? "good" : "warn");
   const selected = prompts
     .map((p, i) => ({ ...p, ...active.rows[i] }))
     .filter(
@@ -479,7 +482,7 @@ function modelReport() {
     const cells = [
       `<button dir="ltr" data-run="${i}" aria-pressed="${activeRow}">${escapeHTML(model)}</button>`,
       display(m.hybrid + "/" + m.n),
-      display(m.raw + "/" + m.n),
+      display(m.raw + "/" + (m.calls ?? m.n)),
       m.wrong_human,
       display(Math.round(m.median_ms) + " ms"),
       display(Math.round(m.p95_ms) + " ms"),
@@ -493,11 +496,15 @@ function modelReport() {
   <div class="lead"><div><h1>${word("Which model helps the shop?", "أي موديل يساعد المتجر؟")}</h1>
   <p>${word("Five models, four Arabic dialects and one shipping policy. All trials used synthetic messages on a Windows CPU.", "خمسة موديلات وأربع لهجات وسياسة شحن واحدة. الرسائل تجريبية والتشغيل محلي على معالج ويندوز.")}</p></div>
   <button id="backModels">${word("Order scenarios", "سيناريوهات الطلبات")}</button></div>
-  <section class="card pad model-summary"><div class="flow">${badge(word("Windows choice", "اختيار ويندوز"), "good")}<strong dir="ltr">${escapeHTML(lab.deployed)}</strong>
-  <span>${word("Previous setup", "النظام السابق")} ${display(lab.confirm.runs[0].metrics.hybrid + "/" + check.n)} · ${word("model switch", "تغيير الموديل")} ${display(check.hybrid + "/" + check.n)} · ${word("with revised rules", "بعد تعديل القواعد")} <b dir="ltr">${policy.metrics.hybrid}/${check.n}</b></span></div>
-  <p class="blurb">${word("We selected on 48 messages, then checked the choice against the previous setup on 32 different messages. We separately replayed those 32 model suggestions to measure a rule change.", "اخترنا الموديل على 48 رسالة، ثم قارناه بالنظام السابق على 32 رسالة مختلفة. وبعدها أعدنا استخدام نفس الاقتراحات على الرسائل الـ32 لقياس أثر تعديل القواعد وحده.")}</p></section>
+  <section class="card pad model-summary">
+  <div class="flow">
+    <button data-stage="desktop" class="${desktopRound ? "dark" : ""}" aria-pressed="${desktopRound}">${word("Desktop release", "نسخة ويندوز")}</button>
+    <button data-stage="original" class="${desktopRound ? "" : "dark"}" aria-pressed="${!desktopRound}">${word("First experiment", "التجربة الأولى")}</button>
+    ${badge(desktopRound ? word("Deployed", "المعتمد") : word("Retained", "احتفظنا به"), "good")}<strong dir="ltr">${escapeHTML(lab.deployed)}</strong>
+    <span>${word("Confirmation", "التحقق")} ${display(check.hybrid + "/" + check.n)} · ${word("rules alone", "القواعد فقط")} ${display(check.base + "/" + check.n)}</span></div>
+  <p class="blurb">${desktopRound ? word("We tried all five models again after revising the rules. We used 48 fresh messages to select a model and another 32 to check it. Only unresolved messages reach Ollama. Raw scores and timings cover those calls only.", "بعد تعديل القواعد قارنّا الموديلات الخمسة على 48 رسالة جديدة، ثم تحقّقنا من الاختيار على 32 رسالة أخرى. نرسل إلى Ollama الرسائل التي تحتاج مساعدته فقط. نقيس زمن الموديل ودقته المنفردة على تلك الاستدعاءات.") : word("Qwen3.5 led on 48 messages. It improved the next 32 from 20 to 23 matches, but doubled wrong referrals from one to two. We retained Qwen3 and replayed its same 32 suggestions with updated rules to isolate their effect.", "تصدّر Qwen3.5 في 48 رسالة. ارتفعت النتيجة من 20 إلى 23 في التحقق، وزادت التحويلات الخاطئة من حالة إلى حالتين. احتفظنا بـ Qwen3 وأعدنا استخدام اقتراحاته على نفس الرسائل الـ32 لقياس أثر تغيير القواعد.")}</p></section>
   <section class="card model-board">
-  <div class="spread top"><div class="flow">${tabs("select", word("Selection · 48", "الاختيار · 48"))}${tabs("confirm", word("Confirmation · 32", "التحقق · 32"))}${tabs("policy", word("Rule replay · 32", "إعادة بالقواعد الجديدة · 32"))}</div>
+  <div class="spread top"><div class="flow">${tabs("select", word("Selection · 48", "الاختيار · 48"))}${tabs("confirm", word("Confirmation · 32", "التحقق · 32"))}${desktopRound ? "" : tabs("policy", word("Rule replay · 32", "إعادة بالقواعد الجديدة · 32"))}</div>
   <small>${word("Rules and retrieval alone", "القواعد وتشابه النصوص")} ${display(m.base + "/" + m.n)}</small></div>
   ${
     replay
@@ -528,11 +535,22 @@ function modelReport() {
   <div class="flow lab-filter"><select id="modelRegion" aria-label="${word("Dialect", "اللهجة")}">${["all", ...Object.keys(groups)].map((g) => `<option value="${g}" ${modelRegion === g ? "selected" : ""}>${regionName(g)}</option>`).join("")}</select>
   <button id="modelMisses" aria-pressed="${modelMisses}" class="${modelMisses ? "dark" : ""}">${word("Only errors", "الأخطاء فقط")}</button>${badge(String(selected.length) + " / " + m.n)}</div>
   <div class="lang-row lab-header"><b>${word("Message", "الرسالة")}</b><b>${word("Expected", "المطلوب")}</b><b>${replay ? word("Before", "قبل") : word("Raw", "الموديل")}</b><b>${replay ? word("After", "بعد") : word("Guarded", "النظام")}</b></div>
-  <div class="scroll-rows">${selected.map((r) => `<div class="lang-row"><div class="question"><small>${regionName(r.region)} · ${r.index} · ${word("Rules", "القواعد")} ${display(classifyName(r.base))} · ${replay ? word("Raw ", "الموديل ") + display(classifyName(r.raw)) : display(Math.round(r.ms) + " ms")}</small><div lang="ar" dir="rtl">${escapeHTML(r.text)}</div></div><span>${display(classifyName(r.expected))}</span><span>${label(replay ? r.previous : r.raw, r.expected)}</span><span>${label(r.hybrid, r.expected)}</span></div>`).join("") || `<p class="pad">${word("No messages match these filters.", "لا توجد نتائج.")}</p>`}</div></section>
+  <div class="scroll-rows">${selected.map((r) => `<div class="lang-row"><div class="question"><small>${regionName(r.region)} · ${r.index} · ${word("Rules", "القواعد")} ${display(classifyName(r.base))} · ${replay ? word("Raw ", "الموديل ") + display(classifyName(r.raw)) : r.ms === null ? word("No model call", "دون الموديل") : display(Math.round(r.ms) + " ms")}</small><div lang="ar" dir="rtl">${escapeHTML(r.text)}</div></div><span>${display(classifyName(r.expected))}</span><span>${label(replay ? r.previous : r.raw, r.expected)}</span><span>${label(r.hybrid, r.expected)}</span></div>`).join("") || `<p class="pad">${word("No messages match these filters.", "لا توجد نتائج.")}</p>`}</div></section>
   <section class="card pad method"><details><summary>${word("Selection rules and limits", "طريقة الاختيار والحدود")}</summary>
   <p>${word("A switch requires zero missed and unwanted deliveries, no increase in false human referrals and at least the rules-only score. Break ties on raw matches, then speed. The confirmation result must also match or beat the previous setup. The prompts are author-written and cannot estimate accuracy for real customers.", "اشترطنا تنفيذ كل شحنة مطلوبة دون شحن خاطئ، وعدم زيادة التحويلات الخاطئة للموظف، ودقة لا تقل عن القواعد وحدها. نحسم التعادل بدقة الموديل ثم السرعة. ويجب أن تعادل نتيجة التحقق النظام السابق أو تتفوق عليه. هذه عينة كتبناها للتجربة ولا تقدّر دقة النظام مع العملاء الحقيقيين.")}</p>
   <p>${word("Loaded size comes from Ollama. It excludes other Windows processes. P95 is the 95th percentile of local classification times. The desktop can skip inference on resolved requests.", "حجم الموديل في الذاكرة حسب Ollama لا يشمل بقية البرامج. يشير P95 إلى المئين 95 لزمن التصنيف. يمكن لنسخة الكمبيوتر تجاوز الموديل حين تحسم القواعد القرار.")}</p>
   <small dir="ltr">Ollama ${escapeHTML(active.runtime.version)} · ${escapeHTML(active.runtime.quantization)} · ${replay ? "cached proposals" : (active.runtime.warmup_ms / 1000).toFixed(1) + " s warm-up"} · ${selection ? "48" : "32"} samples</small></details></section>`;
+  document.querySelectorAll("[data-stage]").forEach(
+    (b) =>
+      (b.onclick = () => {
+        desktopRound = b.dataset.stage === "desktop";
+        modelSplit = "select";
+        selectedModel = null;
+        modelRegion = "all";
+        modelMisses = false;
+        modelReport();
+      }),
+  );
   $("#backModels").onclick = () => {
     showModels = false;
     report();
